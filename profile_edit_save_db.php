@@ -1,7 +1,11 @@
 <?php
 session_start();
+require __DIR__ . '/vendor/autoload.php';
 include 'customFunctions/db_config.php';
 include 'classes/Database.class.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->load();
 
 // New db-object
 $db = new Database();
@@ -9,7 +13,7 @@ $db = new Database();
 $user_email = $_SESSION['email'];
 $user_firstName = $_SESSION['firstName'];
 $user_lastName = $_SESSION['lastName'];
-$user_logged = $_SESSION['logged'];	
+$user_logged = $_SESSION['logged'];
 
 $user_exist = $db->selectUserFromDatabase($user_email);
 
@@ -18,7 +22,7 @@ if($user_logged != $user_exist['logged']  || $user_logged == NULL || $user_exist
 	session_unset();
 	session_destroy();
 	$login_error = 'restricted';
-	header("Location: index.php?url_action=".$login_error);	
+	header("Location: index.php?url_action=".$login_error);
 	die('Unauthorized privileges to edit profile');
 }else{
 	$ajax_firstName = $_POST['firstName'];
