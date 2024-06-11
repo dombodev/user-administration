@@ -1,14 +1,18 @@
 <?php
 session_start();
+require __DIR__ . '/vendor/autoload.php';
 require_once 'classes/Database.class.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->load();
 
 // Database Instance
 $db = new Database();
 
 $user_email = $_SESSION['email'];
 $user_firstName = $_SESSION['firstName'];
-$user_lastName = $_SESSION['lastName'];	
-$user_logged = $_SESSION['logged']; 
+$user_lastName = $_SESSION['lastName'];
+$user_logged = $_SESSION['logged'];
 // $user_updated = $_SESSION['updated_at'];
 
 $user_exist_db = $db->selectUserFromDatabase($user_email);
@@ -18,7 +22,7 @@ if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exi
   session_unset();
   session_destroy();
 	$login_error = 'restricted';
-	header("Location: index.php?url_action=".$login_error.'#home-section');	
+	header("Location: index.php?url_action=".$login_error.'#home-section');
 	die('Unable to proceed');
 }
 ?>
@@ -28,10 +32,10 @@ if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exi
   <head>
     <title>User Panel</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">    
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Muli:300,400,700,900" >
     <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/profile.css">    
+    <link rel="stylesheet" href="css/profile.css">
   </head>
   <body data-spy="scroll" data-target=".site-navbar-target" data-offset="300" id="home">
   	<div class="center-buttons">
@@ -42,7 +46,7 @@ if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exi
 
   <div class="card">
     <div class="additional">
-      <!-- image left-side -->            
+      <!-- image left-side -->
       <div class="user-card">
         <div class="level center">
           <button type="button" onclick="location.href='profile_edit.php'" id="edit_btn">Edit</button>
@@ -67,14 +71,14 @@ if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exi
           <span class="profile_span"><?php echo($user_exist_db['lastName'] != '' ? $user_exist_db['lastName'] : 'Enter last name...'); ?></p>
         </div>
       </div>
-     
-       
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>	
+
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
   <script>
       //Home
     $('#homeButton').on('click', function(){
       window.location.href= "index.php";
-    });	
+    });
     //Exit
     $('#exitButton').on('click', function(){
       window.location.href= "logout.php";

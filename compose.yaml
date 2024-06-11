@@ -1,0 +1,46 @@
+name: user_administration
+
+services:
+  user_administration_php_apache:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: user_administration_php_apache
+    container_name: user_administration_php_apache_container
+    restart: unless-stopped
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    ports:
+      - 8008:80
+    depends_on:
+      - mysql
+    networks:
+      - user_administration_network
+
+  mysql:
+    build:
+      context: ./_mysql
+      dockerfile: Dockerfile
+    container_name: user_administration_mysql
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    # ports:
+    #   - 3306:3306
+    volumes:
+      - user_administration_mysql:/var/lib/mysql
+    networks:
+      - user_administration_network
+
+volumes:
+  user_administration_mysql:
+
+networks:
+  user_administration_network:

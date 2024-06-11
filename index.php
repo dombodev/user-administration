@@ -1,8 +1,12 @@
 <?php
 session_start();
 
-include_once 'customFunctions/config.php';
+require __DIR__ . '/vendor/autoload.php';
 require_once 'classes/Database.class.php';
+include_once 'customFunctions/config.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->load();
 
 // Database Instance
 $db = new Database();
@@ -66,7 +70,7 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
     case 'password_changed':
       $help_msg = 'password_changed';
       break;
-    default: 
+    default:
       $help_msg = '';
   }
 }
@@ -77,12 +81,12 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
 
       <div class="ml-auto w-25">
         <nav class="site-navigation position-relative text-right" role="navigation">
-          <ul class="site-menu main-menu site-menu-dark js-clone-nav mr-auto d-none d-lg-block m-0 p-0">                  
+          <ul class="site-menu main-menu site-menu-dark js-clone-nav mr-auto d-none d-lg-block m-0 p-0">
             <?php if(!isset($_SESSION['logged']) && empty($_SESSION['logged'])){
                 echo '<li class="cta cta_login"><a href="#formLogin" class=""><span>Log in</span></a></li>';
                 echo '<li class="cta"><a href="#contact-section" class=""><span>Register</span></a></li>';
             }else{
-              echo '<li class="cta cta_email"><a href="logout.php" class="nav-link"><span>Log Out</span></a></li>';                  
+              echo '<li class="cta cta_email"><a href="logout.php" class="nav-link"><span>Log Out</span></a></li>';
             }
             ?>
           </ul>
@@ -90,10 +94,10 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
         <a href="#" class="d-inline-block d-lg-none site-menu-toggle js-menu-toggle text-black float-right"><span class="icon-menu h3"></span></a>
       </div>
     </div>
-  </div>      
+  </div>
 </header>
 
-<div class="intro-section" id="home-section">      
+<div class="intro-section" id="home-section">
   <div class="slide-1" style="background-image: url('images/home.jpg');" data-stellar-background-ratio="0.5">
     <div class="container">
       <div class="row align-items-center">
@@ -109,13 +113,13 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
               else{
                 echo '<h1  data-aos="fade-up" data-aos-delay="100">Hello, '.$_SESSION['firstName'].'</h1>
               ';
-              } 
+              }
               ?>
             </div>
-            
+
             <?php
             if(!isset($_SESSION['logged']) && empty($_SESSION['logged'])){
-              echo '<div class="col-lg-5 ml-auto" data-aos="fade-up" data-aos-delay="500">                  
+              echo '<div class="col-lg-5 ml-auto" data-aos="fade-up" data-aos-delay="500">
               <form action="logged.php" method="post" class="form-box" id="formLogin">
                 <h5 id="login_info"></h5>
                 <h3 class="h4 text-black mb-4">Sign In</h3>
@@ -125,29 +129,29 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
                 </div>
                 <div class="form-group">
                   <input type="password" class="form-control" placeholder="Password" id="password_login" name="password_login" required>
-                </div>                    
+                </div>
                 <div class="form-group">
-                  <input type="submit" class="btn btn-primary btn-pill" value="Sign up" id="submit"> 
+                  <input type="submit" class="btn btn-primary btn-pill" value="Sign up" id="submit">
                 <a href="forgot_password.php" class="btn btn-link" value="Forgot password" id="forgot_pass">Forgot password</a>
                 </div>
 
-              </form>                  
+              </form>
             </div>';
             }else{
               $user_img = $user_exist_db["image"] != '' && file_exists($user_exist_db["image"]) ? $user_exist_db["image"] : "images/users/default.png";
-              echo'<div class="col-lg-5 ml-auto" data-aos="fade-up" data-aos-delay="500" style="display: table;"> 
+              echo'<div class="col-lg-5 ml-auto" data-aos="fade-up" data-aos-delay="500" style="display: table;">
                 <a href="profile.php"><img src="'.$user_img.'" alt="Profile img" style="display: table-cell; width: 100%; border-radius: 10%;"></a>
                 </div>';
             }
-            ?>               
+            ?>
           </div>
         </div>
-        
+
       </div>
     </div>
   </div>
 </div>
-    
+
 <div class="site-section users-title" id="courses-section">
   <div class="container">
     <div class="row mb-5 justify-content-center">
@@ -161,7 +165,7 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
 <div class="site-section courses-entry-wrap"  data-aos="fade-up" data-aos-delay="100">
   <div class="container">
     <div class="row">
-      <div class="owl-carousel col-12 nonloop-block-14">              
+      <div class="owl-carousel col-12 nonloop-block-14">
           <?php foreach ($all_users as $user) { ?>
             <div class="course bg-white h-100 align-self-stretch user-profile">
               <figure class="m-0">
@@ -172,13 +176,13 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
                 <!-- <h3><a href="#">User data</a></h3> -->
                 <!-- <p>User data</p> -->
               </div>
-              <div class="d-flex border-top stats">                    
+              <div class="d-flex border-top stats">
                 <i class="fa-like fa fa-thumbs-up liker"></i>
                 <div class="py-3 px-4"><span class="icon-users"></span><span id="num_likes" style="font: italic bold 26px Georgia, serif; color: #009973;"><?php echo "\t".$user['likes'];?></span> like(s)</div>
                 <!-- <div class="py-3 px-4 w-25 ml-auto border-left"><span class="icon-chat"></span> 2</div> -->
               </div>
             </div>
-          <?php } ?>   
+          <?php } ?>
       </div>
     </div>
 
@@ -190,7 +194,7 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
     </div>
 
   </div>
-</div> 
+</div>
 
 <div class="site-section bg-image overlay" id="user-section" style="background-image: url('images/top_usr_bgr.jpg');">
   <div class="container">
@@ -212,7 +216,7 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
       echo '<div class="site-section bg-light" id="contact-section">
       <div class="container">
         <div class="row justify-content-center">
-          <div class="col-md-7">            
+          <div class="col-md-7">
             <h2 class="section-title mb-3">Registration Form</h2>
             <form action="register.php" method="post" data-aos="fade" id="formRegister">
             <h5 id="register_info"></h5>
@@ -235,13 +239,13 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
                 </div>
               </div>
               <div class="form-group row">
-                <div class="col-md-12">                
+                <div class="col-md-12">
                   <input type="password" class="form-control" placeholder="Re Password" id="repassword" name="repassword" required>
                 </div>
               </div>
                     <span id="message"></span>
               <div class="form-group row">
-                <div class="col-md-6">                  
+                <div class="col-md-6">
                   <input type="submit" name="submit" class="btn btn-primary py-3 px-5 btn-block btn-pill" value="Register">
                 </div>
               </div>
@@ -251,21 +255,21 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
       </div>
     </div>';
     }else{
-    $reset_password = $_GET['reset_password'] != '' ? $_GET['reset_password'] : '';        
+    $reset_password = $_GET['reset_password'] != '' ? $_GET['reset_password'] : '';
       echo '<div class="site-section bg-light" id="contact-section">
       <div class="container">
         <div class="row justify-content-center">
-          <div class="col-md-7">            
+          <div class="col-md-7">
             <h2 class="section-title mb-3">Reset your password</h2>
             <form method="post" action="reset_password.php" data-aos="fade" id="formReset">
-            <h5 id="reset_info"></h5>                
+            <h5 id="reset_info"></h5>
               <div class="form-group row">
                 <div class="col-md-12">
                   <input type="password" class="form-control" placeholder="New Password" id="resetpassword" name="resetpassword" required>
                 </div>
               </div>
               <div class="form-group row">
-                <div class="col-md-12">                
+                <div class="col-md-12">
                   <input type="password" class="form-control" placeholder="Re-type New Password" id="reresetpassword" name="reresetpassword" required>
                 </div>
               </div>
@@ -273,7 +277,7 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
               <input type="hidden" name="reset_password" value="'.$reset_password.'">
 
               <div class="form-group row">
-                <div class="col-md-6">                  
+                <div class="col-md-6">
                   <input type="submit" class="btn btn-primary py-3 px-5 btn-block btn-pill" value="Reset password">
                 </div>
               </div>
@@ -284,14 +288,14 @@ if(isset($_GET['url_action']) && !empty($_GET['url_action'])){
     </div>';
     }
   }
-?>    
-   
+?>
+
 <!-- footer  -->
 <?php require_once 'includes/footer.php'; ?>
 
 <!-- JS section -->
 <script type="text/javascript">
-$(document).ready(function(){  
+$(document).ready(function(){
   // var helpMsg = '<?php// echo $help_msg; ?>';  // get the $_GET url-param
   var helpMsg = '<?php echo isset($help_msg) ? $help_msg : ''; ?>';  // get the $_GET url-param
 
@@ -304,7 +308,7 @@ $(document).ready(function(){
         break;
 
       case 'Message sent':
-        $('#message_info').text(helpMsg);          
+        $('#message_info').text(helpMsg);
         break;
 
       case 'Successfully logged out':
@@ -312,7 +316,7 @@ $(document).ready(function(){
         $('#pass_reset').text(helpMsg);
         sessionStorage.clear();
         break;
-      
+
       case 'password_changed':
         $('#pass_reset').css('display', 'block');
         break;
@@ -323,29 +327,29 @@ $(document).ready(function(){
     }
   }
 
-  var email_login_session = (sessionStorage.getItem('email_login') != 'undefined') ? sessionStorage.getItem('email_login') : '';  
-  var firstName_session = (sessionStorage.getItem('firstName') != 'undefined') ? sessionStorage.getItem('firstName') : '';  
-  var lastName_session = (sessionStorage.getItem('lastName') != 'undefined') ? sessionStorage.getItem('lastName') : '';        
+  var email_login_session = (sessionStorage.getItem('email_login') != 'undefined') ? sessionStorage.getItem('email_login') : '';
+  var firstName_session = (sessionStorage.getItem('firstName') != 'undefined') ? sessionStorage.getItem('firstName') : '';
+  var lastName_session = (sessionStorage.getItem('lastName') != 'undefined') ? sessionStorage.getItem('lastName') : '';
   var email_session = (sessionStorage.getItem('email_reg') != 'undefined') ? sessionStorage.getItem('email_reg') : '';
-  
-  //Retype the 2-forms-fields with the sessionStorage      
+
+  //Retype the 2-forms-fields with the sessionStorage
     $('#email_login').val(email_login_session);
     $('#firstName').val(firstName_session);
-    $('#lastName').val(lastName_session);      
-    $('#email_reg').val(email_session);      
+    $('#lastName').val(lastName_session);
+    $('#email_reg').val(email_session);
 
   //save the send-email-field-data for the session on input-change
   $('#email_login, #firstName, #lastName, #subject, #email_reg, #textarea').on('change', function(){
     sessionStorage.setItem('email_login', $('#email_login').val());
     sessionStorage.setItem('firstName', $('#firstName').val());
-    sessionStorage.setItem('lastName', $('#lastName').val());        
-    sessionStorage.setItem('email_reg', $('#email_reg').val());        
+    sessionStorage.setItem('lastName', $('#lastName').val());
+    sessionStorage.setItem('email_reg', $('#email_reg').val());
   });
 
-  // Function for comparing pass/repass, set msg, set reg_check for form to enable        
+  // Function for comparing pass/repass, set msg, set reg_check for form to enable
   function passwordCompare(pass, repass){
     var pass_check = false;
-    
+
     if ( pass == repass ) {
       if( pass.length < 6){
         $('#message').html('Password must be at least 6 characters').css('color', 'red');
@@ -366,9 +370,9 @@ $(document).ready(function(){
   var register_pass_check = false;
   $('#password_reg, #repassword').on('keyup', function(){
     var check = passwordCompare($('#password_reg').val(), $('#repassword').val());
-    
+
     register_pass_check = check;
-  });      
+  });
     $('#formRegister').submit(function(event){
     if(register_pass_check === false){
       event.preventDefault();
@@ -393,10 +397,10 @@ $(document).ready(function(){
   var logged = '<?php echo ( isset($logged_user) ? json_encode($logged_user) : ''); ?>';
 
   if(logged != ''){
-    var logged_arr = JSON.parse(logged); 
+    var logged_arr = JSON.parse(logged);
   }
-  
-  // Detect logged user has already liked someone      
+
+  // Detect logged user has already liked someone
   if( logged_arr && logged_arr.length !== 0){
     var user_id = logged_arr[0].id;
 
@@ -408,19 +412,19 @@ $(document).ready(function(){
         logged_user_id: user_id
       },
       success: function(response){
-        var name_liked = response; // the name returned from the db query 
+        var name_liked = response; // the name returned from the db query
 
         if(name_liked){
         $("span:contains('"+name_liked+"')" ).parent().parent().next().find('.liker').addClass('fa-active'); // set the active class for the db-liked name
         }
-        
+
       }
     });
   }
 
-  
+
   // Like/Dislike functionality
-  $(".container").on('click', '.liker', function(){ 
+  $(".container").on('click', '.liker', function(){
       // console.log(logged_arr[0].email);
     if(logged_arr.length == 0 || logged_arr == undefined ){
       // alert('Only registered users allowed to vote');
@@ -432,9 +436,9 @@ $(document).ready(function(){
       return;
     }
       var logged_user_id = logged_arr[0].id;
-                
+
       var clickedBtn = $(this);
-      var currentClickedName = clickedBtn.closest(".owl-item").find("#user_name").text();      
+      var currentClickedName = clickedBtn.closest(".owl-item").find("#user_name").text();
       var currentClickedLikes = parseInt(clickedBtn.next().find('#num_likes').text());
 
       if( clickedBtn.hasClass('fa-active') ){
@@ -442,7 +446,7 @@ $(document).ready(function(){
       }else if( !clickedBtn.hasClass('fa-active') ){
         action = 'like';
       }
-  
+
       // Save the data
       $.ajax({
         method: "POST",
@@ -455,7 +459,7 @@ $(document).ready(function(){
         success: function(data){
           if( action == 'like' ){
               if(data == 'liked'){
-                
+
                 // reduce the current liked-user count
                 var currentLikedCount = parseInt($('i.fa-active').next().find('#num_likes').first().text());
                 var reducer = currentLikedCount-1;
@@ -473,7 +477,7 @@ $(document).ready(function(){
                     size: 'small',
                     className: 'rubberBand animated'
                 });
-                
+
               }
           }else if( action == 'dislike' ){
             if(data == 'unliked'){
@@ -490,12 +494,12 @@ $(document).ready(function(){
 
           }
         }
-      });  
-      
+      });
+
   });
 
 });//document ready
-        
+
 </script>
 
   </body>

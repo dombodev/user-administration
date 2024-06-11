@@ -1,8 +1,11 @@
 <?php
 session_start();
-
+require __DIR__ . '/vendor/autoload.php';
 include_once 'customFunctions/config.php';
 require_once 'classes/Database.class.php';
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
+$dotenv->load();
 
 // New db-object
 $db = new Database();
@@ -10,7 +13,7 @@ $db = new Database();
 $user_email = $_SESSION['email'];
 $user_firstName = $_SESSION['firstName'];
 $user_lastName = $_SESSION['lastName'];
-$user_logged = $_SESSION['logged'];	
+$user_logged = $_SESSION['logged'];
 
 $user_exist = $db->selectUserFromDatabase($user_email);
 
@@ -30,12 +33,12 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
   <head>
     <title>User Profile</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">    
-	
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Muli:300,400,700,900" >   
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Muli:300,400,700,900" >
+
     <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/profile_edit.css">    
+    <link rel="stylesheet" href="css/profile_edit.css">
   </head>
   <body data-spy="scroll" data-target=".site-navbar-target" data-offset="300" id="home">
   	<div class="center-buttons">
@@ -46,7 +49,7 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
 
   <div class="card">
     <div class="additional">
-      <!-- image left-side -->      
+      <!-- image left-side -->
       <div class="user-card">
         <div class="level center">
           <button type="button" onclick="location.href='profile.php'" id="back_btn">Back</button>
@@ -60,7 +63,7 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
       </div>
       <!-- right side -->
       <div class="more-info">
-        <h1 class="editable" id="email_edit"><?php echo($user_exist['email'] != '' ? $user_exist['email'] : 'Enter email...'); ?></h1>        
+        <h1 class="editable" id="email_edit"><?php echo($user_exist['email'] != '' ? $user_exist['email'] : 'Enter email...'); ?></h1>
         <div class="coords">
           <span>First Name</span>
           <span contenteditable="true" class="editable" id="firstname_edit"><?php echo($user_exist['firstName'] != '' ? $user_exist['firstName'] : 'Enter First Name...'); ?></span>
@@ -72,7 +75,7 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
         <form action="upload.php" method="POST" enctype="multipart/form-data">
             <input type="file" id="fileToUpload" name="fileToUpload">
             <input type="submit" value="Upload Image" name="submit">
-        </form>        
+        </form>
          <span id="message" style="color:white;font-weight:bold"></span>
       </div>
     </div>
@@ -85,9 +88,9 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
       <span class="more">`Hover to edit...</span>
     </div>
   </div>
-  
+
   <!-- scripts -->
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>	
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
   <script>
    $(document).ready(function() {
     var get_msg = '<?php echo ($_GET['msg'] != '' ? $_GET['msg'] : ''); ?>';
@@ -95,13 +98,13 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
     if(get_msg == 'img_exist'){
       $('#message').text('Sorry, file with same name already exists!');
     }else if(get_msg == 'img_size_err'){
-      $('#message').text('Sorry, only valid files up to 2MB for image is allowed!');      
+      $('#message').text('Sorry, only valid files up to 2MB for image is allowed!');
     }else if(get_msg == 'img_type_err'){
-      $('#message').text('Sorry, only JPG, JPEG, PNG & GIF files are allowed!');            
+      $('#message').text('Sorry, only JPG, JPEG, PNG & GIF files are allowed!');
     }else if(get_msg == 'img_success'){
-      $('#message').text('Your profile picture was updated!');       
+      $('#message').text('Your profile picture was updated!');
     }else if(get_msg == 'img_fail'){
-      $('#message').text('Sorry, there was an error uploading the file on server!');    
+      $('#message').text('Sorry, there was an error uploading the file on server!');
     }else{
       $('#message').text('');
     }
@@ -110,15 +113,15 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
   //Home
 	$('#homeButton').on('click', function(){
 		window.location.href= "index.php";
-	});	
+	});
 
 	//Exit
 	$('#exitButton').on('click', function(){
 		window.location.href= "logout.php";
-	});	
+	});
 
   //save data to mqslq-db
-  $(document).on('click', '#save_btn', function(e){  
+  $(document).on('click', '#save_btn', function(e){
     var firstName_input = $('#firstname_edit').text();
     var lastName_input = $('#lastname_edit').text();
     $.ajax({
@@ -132,10 +135,10 @@ if($user_logged != $user_exist['logged'] || $user_logged == NULL || $user_exist 
         $('#message').text('Profile Updated');
       },
       error: function(msg){
-        $('#message').text('Error occured, unable to update.');        
+        $('#message').text('Error occured, unable to update.');
       }
     });//ajax
-  });//on click save_btn 
+  });//on click save_btn
 
   </script>
 
