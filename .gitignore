@@ -1,5 +1,9 @@
 README_local.md
 .DS_Store
 
+.env
+phpcs.xml
+phpstan.neon
+
 .vscode/
 vendor/
