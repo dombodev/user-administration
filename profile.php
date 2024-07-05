@@ -18,12 +18,16 @@ $user_logged = $_SESSION['logged'];
 $user_exist_db = $db->selectUserFromDatabase($user_email);
 
 // Compare the session vs DB record
-if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exist_db == false ){
-  session_unset();
-  session_destroy();
-	$login_error = 'restricted';
-	header("Location: index.php?url_action=".$login_error.'#home-section');
-	die('Unable to proceed');
+if (
+    $user_logged != $user_exist_db['logged'] ||
+    $user_logged == null ||
+    $user_exist_db == false
+) {
+    session_unset();
+    session_destroy();
+    $login_error = 'restricted';
+    header("Location: index.php?url_action=" . $login_error . '#home-section');
+    die('Unable to proceed');
 }
 ?>
 
@@ -38,11 +42,11 @@ if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exi
     <link rel="stylesheet" href="css/profile.css">
   </head>
   <body data-spy="scroll" data-target=".site-navbar-target" data-offset="300" id="home">
-  	<div class="center-buttons">
-	  	<button type="button" class="btn btn-primary" id="homeButton">Home Page</button>
-	  	<button type="button" class="btn btn-danger" id="exitButton">Exit Profile</button>
-  	</div>
-	<div class="center">
+    <div class="center-buttons">
+        <button type="button" class="btn btn-primary" id="homeButton">Home Page</button>
+        <button type="button" class="btn btn-danger" id="exitButton">Exit Profile</button>
+    </div>
+    <div class="center">
 
   <div class="card">
     <div class="additional">
@@ -55,20 +59,50 @@ if($user_logged != $user_exist_db['logged'] || $user_logged == NULL || $user_exi
           <button type="button" onclick="location.href='profile_delete.php'" id="delete_btn">Delete</button>
         </div>
          <div id="imgHolder" style="display:flex; justify-content: center; align-items: center; padding-top: 50%;">
-          <img src="<?php echo ($user_exist_db['image'] != '' && file_exists($user_exist_db['image']) ? $user_exist_db['image'] : 'images/profile.png') ?>" alt="FAIL" style="background-color: yellow;width:110px; height:110px; border-radius:40%;">
+          <img
+            src="<?php echo ($user_exist_db['image'] != '' && file_exists($user_exist_db['image']) ?
+            $user_exist_db['image'] :
+            'images/profile.png') ?>"
+            alt="FAIL"
+            style="background-color: yellow;width:110px; height:110px; border-radius:40%;"
+          >
          </div>
       </div>
       <div class="more-info">
-        <h1><?php echo($user_exist_db['firstName'] != '' ? 'Welcome, '. $user_exist_db['firstName'] : 'Enter First Name...'); ?></h1>
+        <h1>
+            <?php echo($user_exist_db['firstName'] != '' ?
+            'Welcome, ' . $user_exist_db['firstName'] :
+            'Enter First Name...'); ?>
+        </h1>
          <div class="coords">
-          <p><strong>Last Profile Update: </strong>
-          <span class="profile_span"><?php echo ($user_exist_db['updated_at'] != '' ? $user_exist_db['updated_at'] : 'Unknown Time...') ?></span></p>
-          <p><strong>Email:</strong>
-          <span class="profile_span"><?php echo($user_exist_db['email'] != '' ? $user_exist_db['email'] : 'Enter email...'); ?></p>
-          <p><strong>First Name: </strong>
-          <span class="profile_span"><?php echo($user_exist_db['firstName'] != '' ? $user_exist_db['firstName'] : 'Enter first name...'); ?></p>
-          <p><strong>Last Name: </strong>
-          <span class="profile_span"><?php echo($user_exist_db['lastName'] != '' ? $user_exist_db['lastName'] : 'Enter last name...'); ?></p>
+          <p>
+            <strong>Last Profile Update: </strong>
+            <span class="profile_span">
+                <?php echo ($user_exist_db['updated_at'] != '' ?
+                $user_exist_db['updated_at'] :
+                'Unknown Time...') ?>
+            </span>
+          </p>
+          <p>
+            <strong>Email:</strong>
+            <span class="profile_span">
+                <?php echo($user_exist_db['email'] != '' ?
+                $user_exist_db['email'] :
+                'Enter email...'); ?>
+          </p>
+          <p>
+            <strong>First Name: </strong>
+            <span class="profile_span">
+                <?php echo($user_exist_db['firstName'] != '' ?
+                $user_exist_db['firstName'] :
+                'Enter first name...'); ?>
+            </p>
+          <p>
+            <strong>Last Name: </strong>
+            <span class="profile_span">
+                <?php echo($user_exist_db['lastName'] != '' ? $user_exist_db['lastName'] : 'Enter last name...'); ?>
+            </span>
+          </p>
         </div>
       </div>
 
