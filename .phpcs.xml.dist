@@ -5,8 +5,8 @@
     <!-- Set the default coding standard -->
     <rule ref="PSR12">
         <!-- Set severity levels -->
-        <severity>5</severity>
-        <warning>5</warning>
+        <severity>6</severity>
+        <warning>6</warning>
     </rule>
 
     <!-- Exclude specific sniffs -->

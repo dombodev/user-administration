@@ -1,5 +1,5 @@
 {
-    "name": "user-administration",
+    "name": "dobodev/user-administration",
     "description": "User Administration",
     "license": "MIT",
     "type": "application",
@@ -11,7 +11,7 @@
     ],
     "autoload": {
         "psr-4": {
-            "Classes\\": "classes/"
+            "Classes\\": "Classes/"
         }
     },
     "require": {
