@@ -1,11 +1,10 @@
 <?php
 
-session_start();
-require __DIR__ . '/vendor/autoload.php';
-require 'customFunctions/functions.php';
-require 'classes/User.class.php';
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
+require __DIR__ . 'config/bootstrap.php';
+
+use Classes\User;
+use Classes\Validator;
+
 // Validate the POST data
 if (
     isset($_POST['firstName']) &&
@@ -19,16 +18,19 @@ if (
     !empty($_POST['password_reg']) &&
     !empty($_POST['repassword'])
 ) {
-    $firstName = validateData($_POST['firstName']);
-    $lastName = validateData($_POST['lastName']);
-    $email_reg = validateData($_POST['email_reg']);
-    $password_reg = validateData($_POST['password_reg']);
-    $repassword = validateData($_POST['repassword']);
-// Instance of the class User
+    $firstName = Validator::trim($_POST['firstName']);
+    $lastName = Validator::trim($_POST['lastName']);
+    $email_reg = Validator::trim($_POST['email_reg']);
+    $password_reg = Validator::trim($_POST['password_reg']);
+    $repassword = Validator::trim($_POST['repassword']);
+
+    // Instance of the class User
     $user = new User($firstName, $lastName, $email_reg, $password_reg);
-// Check if the datatable exists
+
+    // Check if the datatable exists
     $db_exists =  $user->databaseExist();
-/// Create the DB table if not exist, and add the new user into the database
+
+    /// Create the DB table if not exist, and add the new user into the database
     if (!$db_exists) {
         $createDb = $user->createDatabase();
         $user_create = $user->userCreate($firstName, $lastName, $email, $password_hashed);

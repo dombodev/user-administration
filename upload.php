@@ -1,18 +1,13 @@
 <?php
 
-session_start();
+require __DIR__ . 'config/bootstrap.php';
 
-require __DIR__ . '/vendor/autoload.php';
-require_once 'customFunctions/config.php';
-require_once 'classes/Database.class.php';
-
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
+use Classes\Database;
 
 // Database Instance
 $db = new Database();
 
-$target_file = USER_IMAGES_DIR . basename($_FILES["fileToUpload"]["name"]);
+$target_file = $_ENV['USER_IMAGES_DIR'] . basename($_FILES["fileToUpload"]["name"]);
 $imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
 
 $uploadOk = 1;
@@ -45,3 +40,6 @@ if (isset($_POST["submit"])) {
 
     header("Location: profile_edit.php?msg=$msg_upload");
 }
+
+header("Location: index.php?url_action=upload_fail");
+exit();

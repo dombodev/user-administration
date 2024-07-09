@@ -1,12 +1,8 @@
 <?php
 
-session_start();
-require __DIR__ . '/vendor/autoload.php';
-include 'customFunctions/db_config.php';
-include 'classes/Database.class.php';
+require __DIR__ . 'config/bootstrap.php';
 
-$dotenv = Dotenv\Dotenv::createImmutable(__DIR__);
-$dotenv->load();
+use Classes\Database;
 
 // New db-object
 $db = new Database();

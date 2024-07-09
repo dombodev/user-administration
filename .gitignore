@@ -2,7 +2,7 @@ README_local.md
 .DS_Store
 
 .env
-phpcs.xml
+.phpcs.xml
 phpstan.neon
 
 .vscode/

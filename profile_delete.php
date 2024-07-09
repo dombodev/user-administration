@@ -1,16 +1,16 @@
 <?php
 
-session_start();
+require __DIR__ . 'config/bootstrap.php';
 
-require_once 'classes/Database.class.php';
+use Classes\Database;
 
 // Database Instance
 $db = new Database();
 
-$user_email = $_SESSION['email'];
-$user_firstName = $_SESSION['firstName'];
-$user_lastName = $_SESSION['lastName'];
-$user_logged = $_SESSION['logged'];
+$user_email = $_SESSION['email'] ?? 'no_email';
+$user_firstName = $_SESSION['firstName'] ?? 'no_firstName';
+$user_lastName = $_SESSION['lastName'] ?? 'no_lastName';
+$user_logged = $_SESSION['logged'] ?? 'no_logged';
 
 $user_exist = $db->selectUserFromDatabase($user_email);
 
@@ -29,11 +29,11 @@ if ($user_logged != $user_exist['logged']) {
         session_unset();
         session_destroy();
         $login_error = 'profile_deleted';
-        header("Location: http://user-administration.lan/index.php?url_action=" . $login_error . '#home-section');
+        header("Location: index.php?url_action=" . $login_error . '#home-section');
         die('Profile Deleted');
     } else {
         $login_error = 'not_deleted';
-        header("Location: http://user-administration.lan/profile.php?url_action=unableToDelete");
+        header("Location: profile.php?url_action=unableToDelete");
         die('Unable to delete user');
     }
 }
