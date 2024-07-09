@@ -1,4 +1,4 @@
- Base */
+/* Base */
 body {
   line-height: 1.7;
   color: gray;
@@ -1148,7 +1148,7 @@ h1, h2, h3, h4, h5,
 
 #login_info{
   font: italic bold 22px Georgia, serif;
-  color: red ;  
+  color: red ;
 }
 
 #course-single .course-instructor {
@@ -1164,7 +1164,7 @@ h1, h2, h3, h4, h5,
 }
 /*Social Icons*/
 .fa {
-  font-size: 26px; 
+  font-size: 26px;
 }
 .fa:hover {
     opacity: 0.8;

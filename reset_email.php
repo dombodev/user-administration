@@ -1,8 +1,8 @@
 <?php
 
-session_start();
+require __DIR__ . 'config/bootstrap.php';
 
-require_once 'classes/Database.class.php';
+use Classes\Database;
 
 // New db-object
 $db = new Database();
@@ -17,8 +17,6 @@ use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
 
-// Load Composer's autoloader
-require 'vendor/autoload.php';
 // Instantiation and passing `true` enables exceptions
 $mail = new PHPMailer(true);
 
@@ -88,6 +86,6 @@ if ($user_exist) {
 } else {
     // Reset the password case?
     $reset_error = 'mailNotFound';
-    header("Location: http://user-administration.lan/index.php?url_action=" . $reset_error);
+    header("Location: index.php?url_action=" . $reset_error);
     exit();
 }

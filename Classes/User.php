@@ -1,6 +1,8 @@
 <?php
 
-require 'Database.class.php';
+namespace Classes;
+
+use Classes\Database;
 
 class User extends Database
 {
@@ -27,7 +29,6 @@ class User extends Database
 
     public function userExist($email)
     {
-        // var_dump($this->email);exit();
         return $this->emailExist($this->email);
     }
 

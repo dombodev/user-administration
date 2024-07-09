@@ -1,8 +1,8 @@
 <?php
 
-session_start();
+require __DIR__ . 'config/bootstrap.php';
 
-require_once 'classes/Database.class.php';
+use Classes\Database;
 
 // New db-object
 $db = new Database();
@@ -27,6 +27,6 @@ if ($userForReset) {
         exit();
     }
 } else {
-    header('Location: http://single-page-application.lan/index.php');
+    header('Location: index.php?url_action=invalid_reset_string#formLogin');
     exit();
 }

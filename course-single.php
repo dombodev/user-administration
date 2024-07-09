@@ -1,30 +1,27 @@
 <?php
-session_start();
 
-include_once 'customFunctions/config.php';
-require_once 'classes/Database.class.php';
+require __DIR__ . 'config/bootstrap.php';
 
-$character = $_GET['character'];
+use Classes\Database;
+
+$character = $_GET['character'] ?? '';
 $character_avatar = $character . '_1280.png';
-$logged = $_SESSION['logged'];
+$logged = $_SESSION['logged'] ?? '';
 
 // Database Instance
 $db = new Database();
 
-// $user_exist_db = $db->selectUserFromDatabase($_SESSION['email']);
 $all_users = $db->selectUsersAll();
 $single_user = $db->selectUserByName($character);
-// var_dump($single_user);
 
 if (!$single_user) {
     header("Location: index.php");
     exit();
 }
-
 ?>
 
 <!-- header -->
-<?php include 'includes/header.php'; ?>
+<?php include 'resources/views/header.php'; ?>
 
           <div class="ml-auto w-25">
             <nav class="site-navigation position-relative text-right" role="navigation">
@@ -100,10 +97,10 @@ if (!$single_user) {
               </p>
               <div class="row mb-4">
                 <div class="col-md-6">
-                  <img src="images/newspaper_1280.jpg" alt="Image" class="img-fluid rounded">
+                  <img src="public/images/newspaper_1280.jpg" alt="Image" class="img-fluid rounded">
                 </div>
                 <div class="col-md-6">
-                  <img src="images/placeholder_1280.png" alt="Image" class="img-fluid rounded">
+                  <img src="public/images/placeholder_1280.png" alt="Image" class="img-fluid rounded">
                 </div>
               </div>
               <p>Ipsam fuga fugiat vero repudiandae, tenetur a ullam,
@@ -212,7 +209,7 @@ if (!$single_user) {
                 <img
                     src="<?php echo ($single_user['image'] != '' && file_exists($single_user['image']) ?
                     $single_user['image'] :
-                    'images/profile.png'); ?>"
+                    'public/images/profile.png'); ?>"
                     alt="Image"
                     class="w-25 rounded-circle mb-4"
                 >
@@ -230,7 +227,7 @@ if (!$single_user) {
 
 
      <!-- footer -->
-    <?php include 'includes/footer.php'; ?>
+    <?php include 'resources/views/footer.php'; ?>
 
   </body>
 </html>
