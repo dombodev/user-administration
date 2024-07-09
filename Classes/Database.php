@@ -6,21 +6,19 @@ use Classes\Validator;
 
 class Database
 {
-    private $driver;
-    private $host;
-    private $database_name;
-    private $port;
-    private $user;
-    private $password;
-    private $dsn;
-    private $pdo_options = [];
-    private $data;
-    private $dataSize;
-    private $users_table = 'users';
-    private $counter_table = 'user_counter';
-    private $connection;
+    private string $driver;
+    private string $host;
+    private string $database_name;
+    private string $port;
+    private string $user;
+    private string $password;
+    private string $dsn;
 
-    private $options;
+    /** @var array<mixed> */
+    private array $pdo_options;
+    private string $users_table = 'users';
+    private string $counter_table = 'user_counter';
+    private \PDO $connection;
 
     public function __construct()
     {
@@ -34,7 +32,7 @@ class Database
         $this->dsn = $this->driver . ':dbname=' . $this->database_name .
             ';host=' . $this->host . ';port=' . $this->port . ';charset=utf8';
 
-        $this->options = [
+        $this->pdo_options = [
             \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
             \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
             \PDO::ATTR_EMULATE_PREPARES   => false,
@@ -60,6 +58,7 @@ class Database
     /**
      * Select user from the database, using an email as parameter. Returns user as AssocArray
      * @param string $email
+     * @return array<mixed> array
     */
     public function selectUserFromDatabase($email): array
     {
@@ -73,6 +72,7 @@ class Database
     /**
      * Select user from the database, using firstName as parameter. Returns user as AssocArray
      * @param string $name
+     * @return array<mixed> array
     */
     public function selectUserByName(string $name): array
     {
@@ -85,10 +85,11 @@ class Database
 
     /**
      * Select User data from tbl-users and count likes from tbl-counter_table per user. Returns user data as AssocArray
-     * @param string $topUser
+     * @param bool $topUser
+     * @return array<mixed> array
      *
     */
-    public function selectUsersAll(?string $topUser = null): array
+    public function selectUsersAll(?bool $topUser = false): array
     {
         // Joined result from the 2 db-tables
         if ($topUser === true) {
@@ -139,6 +140,7 @@ class Database
      * Check the user session in the DB
      * @param string $email
      * @param string $logged
+     * @return array<mixed> array
     */
     public function checkUserLogged(string $email, string $logged): array
     {
@@ -152,6 +154,7 @@ class Database
     /**
      * Select user from the database, using an email as parameter. Returns user as AssocArray
      * @param string $reset_string
+     * @return array<mixed> array
     */
     public function selectUserResetstring(string $reset_string): array
     {
@@ -191,6 +194,7 @@ class Database
      * @param string $lastName
      * @param string $email
      * @param string $password
+     * @return array<mixed> array
     */
     public function insertUserDatabase(string $firstName, string $lastName, string $email, string $password): array
     {
@@ -365,6 +369,7 @@ class Database
     /**
      * Check the user reaction for likes
      * @param string $logged_user_id
+     * @return array<mixed> array
      */
     public function checkUserReaction(string $logged_user_id): array
     {
@@ -397,8 +402,9 @@ class Database
 
     /**
      * Create and initialize database table with admin inserted at creation
+     * @return void
     */
-    public function createDatabaseTable()
+    public function createDatabaseTable(): void
     {
         $adminPass = password_hash('pass', PASSWORD_DEFAULT);
         $sql = "CREATE TABLE users (
