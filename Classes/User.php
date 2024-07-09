@@ -6,12 +6,12 @@ use Classes\Database;
 
 class User extends Database
 {
-    private $firstName;
-    private $lastName;
-    private $email;
-    private $password;
+    private string $firstName;
+    private string $lastName;
+    private string $email;
+    private string $password;
 
-    public function __construct($firstName, $lastName, $email, $password)
+    public function __construct(string $firstName, string $lastName, string $email, string $password)
     {
         $this->firstName = $firstName;
         $this->lastName = $lastName;
@@ -22,29 +22,55 @@ class User extends Database
         parent::__construct();
     }
 
-    public function getUserRecord($email)
+    /**
+     * Get user record based on email
+     * @param string $email
+     * @return array<mixed> array
+    */
+    public function getUserRecord(string $email)
     {
         return $this->selectUserFromDatabase($email);
     }
 
-    public function userExist($email)
+    /**
+     * Check user exists by email
+     * @param string $email
+     * @return bool
+     */
+    public function userExist(string $email): bool
     {
         return $this->emailExist($this->email);
     }
 
-    public function userCreate($firstName, $lastName, $email, $password)
+    /**
+     * Insert user into the database
+     * @param string $firstName
+     * @param string $lastName
+     * @param string $email
+     * @param string $password
+     * @return array<mixed> array
+    */
+    public function userCreate(string $firstName, string $lastName, string $email, string $password): array
     {
         return $this->insertUserDatabase($this->firstName, $this->lastName, $this->email, $this->password);
     }
 
-    public function databaseExist()
+    /**
+     * Check if database exist
+     * @return int
+     */
+    public function databaseExist(): int
     {
         return $this->dataTableExist();
     }
 
-    public function createDatabase()
+    /**
+     * Summary of createDatabase
+     * @return void
+     */
+    public function createDatabase(): void
     {
-        return $this->createDatabaseTable();
+        $this->createDatabaseTable();
     }
 
     // public function test(){
