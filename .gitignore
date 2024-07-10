@@ -7,3 +7,5 @@ phpstan.neon
 
 .vscode/
 vendor/
+.phpunit.cache
+reports

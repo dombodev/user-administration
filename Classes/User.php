@@ -73,11 +73,18 @@ class User extends Database
         $this->createDatabaseTable();
     }
 
-    // public function test(){
-    //  return $this->getx();   // parent
-    // }
+    /**
+     * Set user name
+     * @param string $name
+     * @param string $email
+     * @return int
+     */
+    public function setName(string $name, string $email): int
+    {
+        $this->firstName = Validator::trim($name);
 
-    // public function saveUserDb(){
+        $result = $this->updateName($this->firstName, $email);
 
-    // }
+        return $result;
+    }
 }
