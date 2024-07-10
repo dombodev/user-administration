@@ -60,12 +60,15 @@ class Database
      * @param string $email
      * @return array<mixed> array
     */
-    public function selectUserFromDatabase($email): array
+    public function selectUserFromDatabase(string $email): array
     {
         $sql = "SELECT * FROM $this->users_table WHERE email=:email";
         $result_sql = $this->connection->prepare($sql);
         $result_sql->execute([':email' => $email]);
 
+        if ($result_sql->rowCount() <= 0) {
+            return [];
+        }
         return $result_sql->fetch(\PDO::FETCH_ASSOC);
     }
 
@@ -380,6 +383,22 @@ class Database
         $result = $pdo_request->fetch(\PDO::FETCH_ASSOC);
 
         return $result;
+    }
+
+    /**
+     * Update user name
+     * @param string $name
+     * @param string $email
+     * @return int
+    */
+    public function updateName(string $name, string $email): int
+    {
+        $pdo_query = "UPDATE $this->users_table SET firstName=:name WHERE email=:email";
+
+        $pdo_request = $this->connection->prepare($pdo_query);
+        $pdo_request->execute([':name' => $name, ':email' => $email]);
+
+        return $pdo_request->rowCount();
     }
 
     /**
