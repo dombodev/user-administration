@@ -15,7 +15,7 @@ services:
       - MYSQL_USER=${MYSQL_USER}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
     ports:
-      - 8008:80
+      - 8004:80
     depends_on:
       - mysql
     networks:
@@ -32,8 +32,8 @@ services:
       - MYSQL_DATABASE=${MYSQL_DATABASE}
       - MYSQL_USER=${MYSQL_USER}
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-    # ports:
-    #   - 3306:3306
+    ports:
+      - 3304:3306
     volumes:
       - user_administration_mysql:/var/lib/mysql
     networks:
