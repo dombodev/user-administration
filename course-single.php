@@ -4,14 +4,11 @@ require __DIR__ . '/config/bootstrap.php';
 
 use Classes\Database;
 
-$character = $_GET['character'] ?? '';
-$character_avatar = $character . '_1280.png';
-$logged = $_SESSION['logged'] ?? '';
+$character = (string) ($_GET['character'] ?? '');
 
 // Database Instance
 $db = new Database();
 
-$all_users = $db->selectUsersAll();
 $single_user = $db->selectUserByName($character);
 
 if (!$single_user) {
@@ -21,36 +18,14 @@ if (!$single_user) {
 ?>
 
 <!-- header -->
-<?php include 'resources/views/header.php'; ?>
+<?php require_once 'resources/views/header.php'; ?>
 
-          <div class="ml-auto w-25">
-            <nav class="site-navigation position-relative text-right" role="navigation">
-              <ul class="site-menu main-menu site-menu-dark js-clone-nav mr-auto d-none d-lg-block m-0 p-0">
-                <?php if (!isset($logged)) {
-                    echo '<li class="cta"><a href="index.php#contact-section" class=""><span>Register</span></a></li>';
-                } else {
-                    echo '<li class="cta cta_email">
-                                <a href="logout.php" class="nav-link">
-                                    <span>Log Out</span>
-                                </a>
-                            </li>';
-                }
-                ?>
-              </ul>
-            </nav>
-            <a href="#" class="d-inline-block d-lg-none site-menu-toggle js-menu-toggle text-black float-right">
-                <span class="icon-menu h3"></span>
-            </a>
-          </div>
-        </div>
-      </div>
-
-    </header>
+<?php require_once 'resources/views/navbar.php'; ?>
 
     <div class="intro-section single-cover" id="home-section">
 
       <div class="slide-1"
-        style="background-image: url('<?php echo $rootImgs;?>/cartoon-bg_1280.jpg');"
+        style="background-image: url('/public/images/home.jpg');"
         data-stellar-background-ratio="0.5"
       >
         <div class="container">
@@ -95,14 +70,6 @@ if (!$single_user) {
                 non aspernatur dignissimos aliquid praesentium exercitationem delectus,
                 maxime velit saepe! Qui asperiores iure reprehenderit ad voluptas!
               </p>
-              <div class="row mb-4">
-                <div class="col-md-6">
-                  <img src="public/images/newspaper_1280.jpg" alt="Image" class="img-fluid rounded">
-                </div>
-                <div class="col-md-6">
-                  <img src="public/images/placeholder_1280.png" alt="Image" class="img-fluid rounded">
-                </div>
-              </div>
               <p>Ipsam fuga fugiat vero repudiandae, tenetur a ullam,
                 doloremque expedita perspiciatis dolores rem quibusdam numquam dicta sint unde.
                 Id, quibusdam, voluptatum. Amet mollitia ratione, illum animi quia ex?
@@ -114,92 +81,6 @@ if (!$single_user) {
               </p>
             </div>
 
-            <!-- <div class="pt-5">
-              <h3 class="mb-5">6 Comments</h3>
-              <ul class="comment-list">
-                <li class="comment">
-                  <div class="vcard bio">
-                    <img src="images/person_1.jpg" alt="Image placeholder">
-                  </div>
-                  <div class="comment-body">
-                    <h3>Jean Doe</h3>
-                    <div class="meta">January 9, 2018 at 2:21pm</div>
-                    <p>Lorem ipsum dolor sit amet, consecteturnecessitatibus, ipsam impedit vitae autem,</p>
-                    <p><a href="#" class="reply">Reply</a></p>
-                  </div>
-                </li>
-
-                <li class="comment">
-                  <div class="vcard bio">
-                    <img src="images/person_1.jpg" alt="Image placeholder">
-                  </div>
-                  <div class="comment-body">
-                    <h3>Jean Doe</h3>
-                    <div class="meta">January 9, 2018 at 2:21pm</div>
-                    <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Pariatur qu necessitatibus, nihil?</p>
-                    <p><a href="#" class="reply">Reply</a></p>
-                  </div>
-
-                  <ul class="children">
-                    <li class="comment">
-                      <div class="vcard bio">
-                        <img src="images/person_1.jpg" alt="Image placeholder">
-                      </div>
-                      <div class="comment-body">
-                        <h3>Jean Doe</h3>
-                        <div class="meta">January 9, 2018 at 2:21pm</div>
-                        <p>Lorem ipsum dolor sit amet, consectetur adipisicing elit. Pariatur bus, i, nihil?</p>
-                        <p><a href="#" class="reply">Reply</a></p>
-                      </div> -->
-
-
-                      <!-- <ul class="children">
-                        <li class="comment">
-                          <div class="vcard bio">
-                            <img src="images/person_1.jpg" alt="Image placeholder">
-                          </div>
-                          <div class="comment-body">
-                            <h3>Jean Doe</h3>
-                            <div class="meta">January 9, 2018 at 2:21pm</div>
-                            <p>Lorem ipsum dolor sit amet, consectssitatibus, nihil?</p>
-                            <p><a href="#" class="reply">Reply</a></p>
-                          </div>
-                        </li>
-                      </ul>
-                    </li>
-                  </ul>
-                </li>
-                <-->
-              <!-- END comment-list -->
-
-              <!-- <div class="comment-form-wrap pt-5">
-                <h3 class="mb-5">Leave a comment</h3>
-                <form action="#" class="p-5 bg-light">
-                  <div class="form-group">
-                    <label for="name">Name *</label>
-                    <input type="text" class="form-control" id="name">
-                  </div>
-                  <div class="form-group">
-                    <label for="email">Email *</label>
-                    <input type="email" class="form-control" id="email">
-                  </div>
-                  <div class="form-group">
-                    <label for="website">Website</label>
-                    <input type="url" class="form-control" id="website">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="message">Message</label>
-                    <textarea name="" id="message" cols="30" rows="10" class="form-control"></textarea>
-                  </div>
-                  <div class="form-group">
-                    <input type="submit" value="Post Comment" class="btn btn-primary">
-                  </div>
-
-                </form>
-              </div>
-            </div> -->
-
           </div>
           <div class="col-lg-4 pl-lg-5">
 
@@ -207,13 +88,11 @@ if (!$single_user) {
               <h3 class="mb-5 text-black text-uppercase h6 border-bottom pb-3">Accent on the Hero</h3>
               <div class="mb-4 text-center">
                 <img
-                    src="<?php echo ($single_user['image'] != '' && file_exists($single_user['image']) ?
-                    $single_user['image'] :
-                    'public/images/profile.png'); ?>"
-                    alt="Image"
+                    src="<?php echo Classes\Avatar::url($single_user['image']); ?>"
+                    alt="<?php echo $single_user['firstName']; ?>"
                     class="w-25 rounded-circle mb-4"
                 >
-                <h3 class="h5 text-black mb-4">The <?php echo ucfirst($character); ?></h3>
+                <h3 class="h5 text-black mb-4">The <?php echo ucfirst($single_user['firstName']); ?></h3>
                 <p>
                     Lorem ipsum dolor sit amet sectetur adipisicing elit. Ipsa porro expedita libero pariatur vero eos.
                 </p>
@@ -227,7 +106,4 @@ if (!$single_user) {
 
 
      <!-- footer -->
-    <?php include 'resources/views/footer.php'; ?>
-
-  </body>
-</html>
+    <?php require_once 'resources/views/footer.php'; ?>

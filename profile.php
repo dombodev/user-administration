@@ -2,31 +2,18 @@
 
 require __DIR__ . '/config/bootstrap.php';
 
+use Classes\Auth;
+use Classes\Avatar;
 use Classes\Database;
 
 // Database Instance
 $db = new Database();
 
-$user_email = $_SESSION['email'] ?? '';
-$user_firstName = $_SESSION['firstName'] ?? '';
-$user_lastName = $_SESSION['lastName'] ?? '';
-$user_logged = $_SESSION['logged'] ?? '';
-$user_updated = $_SESSION['updated_at'] ?? '';
-
-$user_exist_db = $db->selectUserFromDatabase($user_email);
-
 // Compare the session vs DB record
-if (
-    $user_logged != $user_exist_db['logged'] ||
-    $user_logged == null ||
-    $user_exist_db == false
-) {
-    session_unset();
-    session_destroy();
-    $login_error = 'restricted';
-    header("Location: index.php?url_action=" . $login_error . '#home-section');
-    die('Unable to proceed');
-}
+$user_exist_db = Auth::requireLogin($db);
+$csrf_token = Auth::csrfToken();
+$profile_image = Avatar::url($user_exist_db['image']);
+$delete_failed = ($_GET['url_action'] ?? '') === 'unableToDelete';
 ?>
 
 <?php require_once 'resources/views/profile/header.php'; ?>
@@ -40,6 +27,10 @@ if (
     //Exit
     $('#exitButton').on('click', function(){
       window.location.href= "logout.php";
+    });
+    // Deleting a profile can't be undone, so ask first
+    $('#delete_form').on('submit', function(){
+      return window.confirm('Delete your profile? This cannot be undone.');
     });
   </script>
 

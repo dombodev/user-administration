@@ -2,44 +2,47 @@
 
 require __DIR__ . '/config/bootstrap.php';
 
+use Classes\Auth;
 use Classes\Database;
 
 // Database Instance
 $db = new Database();
 
-$target_file = $_ENV['USER_IMAGES_DIR'] . basename($_FILES["fileToUpload"]["name"]);
-$imageFileType = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
+$user = Auth::requireLogin($db);
 
-$uploadOk = 1;
-// Check if image file is a actual image file
-if (isset($_POST["submit"])) {
-    if (file_exists($target_file)) {
-        $msg_upload = 'img_exist';
-        $uploadOk = 0;
-    } elseif ($_FILES["fileToUpload"]["size"] > 1900000 || $_FILES["fileToUpload"]["size"] == 0) {
-        $msg_upload = 'img_size_err';
-        $uploadOk = 0;
-    } elseif (
-        $imageFileType != "jpg" &&
-        $imageFileType != "png" &&
-        $imageFileType != "jpeg" &&
-        $imageFileType != "gif"
-    ) {
-        $msg_upload = 'img_type_err';
-        $uploadOk = 0;
-    } else {
-        if (move_uploaded_file($_FILES["fileToUpload"]["tmp_name"], $target_file)) {
-            // Upload the img-path
-            $db->saveImg($target_file, $_SESSION['email']);
-            $msg_upload = 'img_success';
-        } else {
-            $msg_upload = 'img_fail';
-            $uploadOk = 0;
-        }
-    }
-
-    header("Location: profile_edit.php?msg=$msg_upload");
+if (
+    $_SERVER['REQUEST_METHOD'] !== 'POST' ||
+    !Auth::checkCsrf($_POST['csrf_token'] ?? null) ||
+    !isset($_FILES['fileToUpload'])
+) {
+    header("Location: profile_edit.php?msg=img_fail");
+    exit();
 }
 
-header("Location: index.php?url_action=upload_fail");
+$file = $_FILES['fileToUpload'];
+$images_dir = rtrim($_ENV['USER_IMAGES_DIR'] ?? 'public/images/users', '/') . '/';
+
+// The type comes from the file's own content; the name and extension sent by the browser prove nothing
+$allowed_types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
+$image_info = $file['error'] === UPLOAD_ERR_OK ? @getimagesize($file['tmp_name']) : false;
+
+if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 1900000 || $file['size'] == 0) {
+    $msg_upload = 'img_size_err';
+} elseif (!$image_info || !isset($allowed_types[$image_info[2]])) {
+    $msg_upload = 'img_type_err';
+} else {
+    // Own file name per upload: no clashes between users, and nothing user-typed ends up in a path
+    $target_file = $images_dir . 'user_' . $user['id'] . '_' . bin2hex(random_bytes(6)) .
+        '.' . $allowed_types[$image_info[2]];
+
+    if (move_uploaded_file($file['tmp_name'], __DIR__ . '/' . $target_file)) {
+        // Upload the img-path
+        $db->saveImg($target_file, $user['email']);
+        $msg_upload = 'img_success';
+    } else {
+        $msg_upload = 'img_fail';
+    }
+}
+
+header("Location: profile_edit.php?msg=$msg_upload");
 exit();

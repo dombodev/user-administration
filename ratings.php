@@ -2,39 +2,48 @@
 
 require __DIR__ . '/config/bootstrap.php';
 
+use Classes\Auth;
 use Classes\Database;
-
-$data = $_POST;
-$action = $data['action'] ?? '';
-$logged_user_id = $data['logged_user_id'] ?? '';
 
 $db = new Database();
 
-if (isset($action)) {
-    switch ($action) {
-        case 'like':
-            $result =  $db->likeUser($data['name'], $data['visitor_id']);
-            if ($result == 1) {
-                echo 'liked';
-            }
-            break;
-        case 'dislike':
-            $result = $db->unLikeUser($data['name'], $data['visitor_id']);
-            if ($result == 1) {
-                echo 'unliked';
-            }
-            break;
-        default:
-            // http_response_code('HTTP/1.1 400 Bad Request');
-            header('Location: index.php?action=missing_rating');
-            exit();
-            break;
-    }
-} elseif (isset($logged_user_id)) {
-    $result = $db->checkUserReaction($logged_user_id);
+// The voter is always the logged-in user from the session, never an id sent by the browser
+$voter = Auth::user($db);
 
-    echo $result['user_liked'];
+if (!$voter) {
+    http_response_code(401);
+    exit('Only registered users are allowed to vote');
 }
 
-// http_response_code('HTTP/1.1 400 Bad Request');
-// header('Location: index.php?action=wrong_rating');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::checkCsrf($_POST['csrf_token'] ?? null)) {
+    http_response_code(403);
+    exit('Invalid request');
+}
+
+$action = $_POST['action'] ?? '';
+$name = trim((string) ($_POST['name'] ?? ''));
+$voter_id = (int) $voter['id'];
+
+switch ($action) {
+    case 'like':
+        if ($name === '' || !$db->selectUserByName($name)) {
+            http_response_code(422);
+            exit('Unknown user');
+        }
+        if ($db->likeUser($name, $voter_id) == 1) {
+            echo 'liked';
+        }
+        break;
+    case 'dislike':
+        if ($db->unLikeUser($name, $voter_id) == 1) {
+            echo 'unliked';
+        }
+        break;
+    case 'current':
+        // Who the logged-in user currently likes
+        echo $db->checkUserReaction($voter_id)['user_liked'] ?? '';
+        break;
+    default:
+        http_response_code(400);
+        exit('Missing rating action');
+}

@@ -23,14 +23,15 @@
           <button type="button" onclick="location.href='profile_edit.php'" id="edit_btn">Edit</button>
         </div>
         <div class="points center">
-          <button type="button" onclick="location.href='profile_delete.php'" id="delete_btn">Delete</button>
+          <form action="profile_delete.php" method="POST" id="delete_form">
+            <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
+            <button type="submit" id="delete_btn">Delete</button>
+          </form>
         </div>
          <div id="imgHolder" style="display:flex; justify-content: center; align-items: center; padding-top: 50%;">
           <img
-            src="<?php echo ($user_exist_db['image'] != '' && file_exists($user_exist_db['image']) ?
-            $user_exist_db['image'] :
-            'public/images/profile.png') ?>"
-            alt="FAIL"
+            src="<?php echo $profile_image; ?>"
+            alt="Profile picture"
             style="background-color: yellow;width:110px; height:110px; border-radius:40%;"
           >
          </div>
@@ -42,6 +43,9 @@
             'Enter First Name...'); ?>
         </h1>
          <div class="coords">
+          <?php if ($delete_failed) { ?>
+            <p><strong>The profile could not be deleted. Please try again.</strong></p>
+          <?php } ?>
           <p>
             <strong>Last Profile Update: </strong>
             <span class="profile_span">

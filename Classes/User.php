@@ -48,9 +48,9 @@ class User extends Database
      * @param string $lastName
      * @param string $email
      * @param string $password
-     * @return array<mixed> array
+     * @return int affected rows
     */
-    public function userCreate(string $firstName, string $lastName, string $email, string $password): array
+    public function userCreate(string $firstName, string $lastName, string $email, string $password): int
     {
         return $this->insertUserDatabase($this->firstName, $this->lastName, $this->email, $this->password);
     }

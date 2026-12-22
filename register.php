@@ -5,59 +5,50 @@ require __DIR__ . '/config/bootstrap.php';
 use Classes\User;
 use Classes\Validator;
 
-// Validate the POST data
-if (
-    isset($_POST['firstName']) &&
-    isset($_POST['lastName']) &&
-    isset($_POST['email_reg']) &&
-    isset($_POST['password_reg']) &&
-    isset($_POST['repassword']) &&
-    !empty($_POST['firstName']) &&
-    !empty($_POST['lastName']) &&
-    !empty($_POST['email_reg']) &&
-    !empty($_POST['password_reg']) &&
-    !empty($_POST['repassword'])
-) {
-    $firstName = Validator::trim($_POST['firstName']);
-    $lastName = Validator::trim($_POST['lastName']);
-    $email_reg = Validator::trim($_POST['email_reg']);
-    $password_reg = Validator::trim($_POST['password_reg']);
-    $repassword = Validator::trim($_POST['repassword']);
+$required = ['firstName', 'lastName', 'email_reg', 'password_reg', 'repassword'];
 
-    // Instance of the class User
-    $user = new User($firstName, $lastName, $email_reg, $password_reg);
-
-    // Check if the datatable exists
-    $db_exists =  $user->databaseExist();
-
-    /// Create the DB table if not exist, and add the new user into the database
-    if (!$db_exists) {
-        $createDb = $user->createDatabase();
-        $user_create = $user->userCreate($firstName, $lastName, $email, $password_hashed);
-        $_SESSION['firstName'] = $firstName;
-        $_SESSION['lastName'] = $lastName;
-        $_SESSION['email'] = $email_reg;
-        $_SESSION['updated_at'] = date('Y-m-d h:i:s');
-        $message = 'user_registered';
-        header("Location: index.php?url_action=" . $message . "#home-section");
-        exit;
-    } else {
-    // We have the datatable created, Check if email/user exist
-        $user_exist = $user->userExist($email_reg);
-        if ($user_exist) {
-            $message = 'user_exist';
-            header("Location: index.php?url_action=" . $message . "#contact-section");
-            die('Email exists');
-        } else {
-        // Save the new user
-            $user_create = $user->userCreate($firstName, $lastName, $email_reg, $password_reg);
-            $message = 'profile_created';
-            header("Location: index.php?url_action=" . $message . "#home-section");
-            die('User created');
-        }
+foreach ($required as $field) {
+    if (empty($_POST[$field]) || !is_string($_POST[$field])) {
+        header("Location: index.php?url_action=incorrect_data#contact-section");
+        exit();
     }
-} else {
-    $message = 'incorrect_data';
-    header("Location: index.php?url_action=" . $message . "#contact-section");
-    die('Incorrect data');
 }
+
+$firstName = Validator::trim($_POST['firstName']);
+$lastName = Validator::trim($_POST['lastName']);
+$email_reg = Validator::trim($_POST['email_reg']);
+$password_reg = Validator::trim($_POST['password_reg']);
+$repassword = Validator::trim($_POST['repassword']);
+
+// The browser checks the same rules, but the server has the final word
+if (
+    !Validator::validateEmail($email_reg) ||
+    $password_reg !== $repassword ||
+    strlen($password_reg) < 6 ||
+    strlen($firstName) > 40 ||
+    strlen($lastName) > 40 ||
+    strlen($email_reg) > 40
+) {
+    header("Location: index.php?url_action=incorrect_data#contact-section");
+    exit();
+}
+
+// Instance of the class User
+$user = new User($firstName, $lastName, $email_reg, $password_reg);
+
+// Create the DB table if not exist
+if (!$user->databaseExist()) {
+    $user->createDatabase();
+}
+
+if ($user->userExist($email_reg)) {
+    header("Location: index.php?url_action=user_exist#contact-section");
+    exit();
+}
+
+// Save the new user
+$user_created = $user->userCreate($firstName, $lastName, $email_reg, $password_reg);
+
+$message = $user_created ? 'profile_created' : 'db_fail';
+header("Location: index.php?url_action=" . $message . "#home-section");
+exit();

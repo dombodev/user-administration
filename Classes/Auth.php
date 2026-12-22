@@ -1,0 +1,66 @@
+<?php
+
+namespace Classes;
+
+class Auth
+{
+    /**
+     * The logged-in user's database row, or an empty array.
+     * The session token must match the one stored for that user at login.
+     * @return array<mixed>
+     */
+    public static function user(Database $db): array
+    {
+        $email = $_SESSION['email'] ?? '';
+        $token = $_SESSION['logged'] ?? '';
+
+        if ($email === '' || $token === '') {
+            return [];
+        }
+
+        $user = $db->selectUserFromDatabase($email);
+
+        if (!$user || !hash_equals((string) $user['logged'], (string) $token)) {
+            return [];
+        }
+
+        return $user;
+    }
+
+    /**
+     * Same as user(), but ends the session and redirects home when nobody is logged in.
+     * @return array<mixed>
+     */
+    public static function requireLogin(Database $db): array
+    {
+        $user = self::user($db);
+
+        if (!$user) {
+            session_unset();
+            session_destroy();
+            header('Location: index.php?url_action=restricted#home-section');
+            exit();
+        }
+
+        return $user;
+    }
+
+    /**
+     * Per-session token that every state-changing request has to send back
+     */
+    public static function csrfToken(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    public static function checkCsrf(?string $token): bool
+    {
+        return is_string($token)
+            && !empty($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
+    }
+}

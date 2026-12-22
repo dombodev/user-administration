@@ -29,10 +29,8 @@
           <button type="button" id="save_btn">Save</button>
         </div>
          <div id="imgHolder" style="display:flex; justify-content: center; align-items: center; padding-top: 50%;">
-            <img src="<?php echo ($user_exist['image'] != '' && file_exists($user_exist['image']) ?
-                $user_exist['image'] :
-                'images/users/default.png') ?>"
-                alt="FAIL"
+            <img src="<?php echo $profile_image; ?>"
+                alt="Profile picture"
                 style="background-color: yellow;width:110px; height:110px; border-radius:40%;"
             >
          </div>
@@ -55,7 +53,8 @@
           </span>
         </div>
         <form action="upload.php" method="POST" enctype="multipart/form-data">
-            <input type="file" id="fileToUpload" name="fileToUpload">
+            <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
+            <input type="file" id="fileToUpload" name="fileToUpload" accept="image/jpeg,image/png,image/gif">
             <input type="submit" value="Upload Image" name="submit">
         </form>
          <span id="message" style="color:white;font-weight:bold"></span>

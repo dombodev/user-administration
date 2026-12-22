@@ -11,7 +11,7 @@ $all_users = $db->selectUsersAll();
 
 $top_user = $db->selectUsersAll($topUser = true);
 
-if (isset($_SESSION['email'])) {
+if (isset($_SESSION['email'], $_SESSION['logged'])) {
     $user_exist_db = $db->selectUserFromDatabase($_SESSION['email']);
     $logged_user = $db->checkUserLogged($_SESSION['email'], $_SESSION['logged']);
 }
@@ -66,6 +66,15 @@ if (isset($_GET['url_action']) && !empty($_GET['url_action'])) {
         case 'password_changed':
             $help_msg = 'password_changed';
             break;
+        case 'invalid_reset_string':
+            $help_msg = 'That reset link is no longer valid, please request a new one';
+            break;
+        case 'unable_to_reset_pass':
+            $help_msg = 'Unable to change the password, please try again';
+            break;
+        case 'mail_fail':
+            $help_msg = 'The reset email could not be sent, please try again later';
+            break;
         default:
             $help_msg = '';
     }
@@ -81,7 +90,7 @@ if (isset($_GET['url_action']) && !empty($_GET['url_action'])) {
 
 <!-- JS section -->
 <script type="text/javascript">
-    var helpMsg = '<?php echo isset($help_msg) ? $help_msg : ''; ?>';  // get the $_GET url-param
+    var helpMsg = <?php echo json_encode($help_msg ?? '', JSON_HEX_TAG); ?>;  // message for the $_GET url-param
     var email_login_session = (sessionStorage.getItem('email_login') != 'undefined') ?
         sessionStorage.getItem('email_login') :
         '';
@@ -93,7 +102,8 @@ if (isset($_GET['url_action']) && !empty($_GET['url_action'])) {
         '';
     var email_session = (sessionStorage.getItem('email_reg') != 'undefined') ? sessionStorage.getItem('email_reg') : '';
 
-    var logged = '<?php echo ( isset($logged_user) ? json_encode($logged_user) : ''); ?>';
+    var logged = <?php echo json_encode($logged_user ?? [], JSON_HEX_TAG); ?>;
+    var csrfToken = <?php echo json_encode(Classes\Auth::csrfToken()); ?>;
 </script>
 
 <!-- footer  -->
