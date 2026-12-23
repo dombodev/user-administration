@@ -4,6 +4,7 @@ require __DIR__ . '/config/bootstrap.php';
 
 use Classes\Auth;
 use Classes\Database;
+use Classes\Flash;
 
 // Database Instance
 $db = new Database();
@@ -15,7 +16,8 @@ if (
     !Auth::checkCsrf($_POST['csrf_token'] ?? null) ||
     !isset($_FILES['fileToUpload'])
 ) {
-    header("Location: profile_edit.php?msg=img_fail");
+    Flash::set('img_fail');
+    header('Location: profile_edit.php');
     exit();
 }
 
@@ -44,5 +46,6 @@ if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 1900000 || $file['size']
     }
 }
 
-header("Location: profile_edit.php?msg=$msg_upload");
+Flash::set($msg_upload);
+header('Location: profile_edit.php');
 exit();

@@ -134,10 +134,23 @@ label { margin-bottom: 0.25rem; font-weight: 700; }
 
 .band { padding: 3rem 0; }
 
-/* One member */
+/* One member, and your own profile */
 .person { display: grid; gap: 1.5rem; padding-top: 2rem; padding-bottom: 3rem; }
 .person-text .btn-vote { margin: 1rem 0 1.5rem; }
 .person .tally { height: 2.5rem; }
+
+.details { margin-bottom: 1.5rem; }
+.details dt { color: var(--muted); font-weight: 400; }
+.details dd { margin-bottom: 0.75rem; font-size: 1.1875rem; overflow-wrap: anywhere; }
+.danger { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.btn-danger-quiet { border: 1px solid currentColor; background: none; color: var(--pencil); }
+.btn-danger-quiet:hover { background: #fbeeec; color: var(--pencil); }
+
+.edit { display: grid; gap: 2rem; padding-top: 2rem; padding-bottom: 3rem; }
+.edit h1 { margin: 0; }
+#picture_preview { max-width: 16rem; margin-bottom: 1rem; }
+.form-control-file { padding: 0.375rem 0; }
+.edit-names { max-width: 34rem; }
 
 @media (min-width: 768px) {
   .navbar-nav { gap: 1.75rem; }
@@ -151,6 +164,8 @@ label { margin-bottom: 0.25rem; font-weight: 700; }
 
   .wall, .band { padding: 4.5rem 0; }
   .members { grid-template-columns: repeat(3, 1fr); gap: 2.75rem 1.5rem; }
+  .edit { grid-template-columns: 5fr 7fr; gap: 2.5rem 4rem; padding-top: 3.5rem; padding-bottom: 4.5rem; }
+  .edit h1 { grid-column: 1 / -1; }
   .person { grid-template-columns: 5fr 6fr; gap: 3rem; align-items: center; padding-top: 3.5rem; padding-bottom: 4.5rem; }
 }
 

@@ -22,12 +22,24 @@ class Flash
         'password_changed'     => ['success', 'Password changed. Log in with the new one.'],
         'profile_created'      => ['success', 'You are registered. Log in to cast your vote.'],
         'profile_deleted'      => ['success', 'Your profile is deleted.'],
+        'delete_fail'          => ['error', 'The profile could not be deleted. Try again.'],
+        'name_invalid'         => ['error', 'Enter a first and a last name, 40 characters at most each.'],
+        'name_saved'           => ['success', 'Name saved.'],
+        'img_size_err'         => ['error', 'That file is too large. Choose a picture up to 1.9 MB.'],
+        'img_type_err'         => ['error', 'That file is not a JPG, PNG or GIF picture.'],
+        'img_fail'             => ['error', 'The picture could not be uploaded. Try again.'],
+        'img_success'          => ['success', 'Picture updated.'],
         'logout'               => ['success', 'You are logged out.'],
     ];
 
     public static function set(string $code): void
     {
         $_SESSION['flash'] = $code;
+    }
+
+    public static function text(string $code): string
+    {
+        return self::MESSAGES[$code][1] ?? '';
     }
 
     /**

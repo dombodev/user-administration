@@ -78,6 +78,40 @@ $(document).ready(function () {
         });
     });
 
+// Save the name without leaving the page
+    $('#formProfile').on('submit', function (event) {
+        event.preventDefault();
+        $.ajax({
+            method: 'POST',
+            url: $(this).attr('action'),
+            data: $(this).serialize(),
+            success: function (message) {
+                showNotice(message, 'success');
+            },
+            error: function (xhr) {
+                showNotice(
+                    [401, 422].indexOf(xhr.status) !== -1 ? xhr.responseText :
+                    'The name was not saved. Reload the page and try again.',
+                    'error'
+                );
+            }
+        });
+    });
+
+// Show the chosen picture before it is uploaded
+    $('#fileToUpload').on('change', function () {
+        var file = this.files[0];
+
+        if (file && file.type.indexOf('image/') === 0) {
+            $('#picture_preview').html($('<img class="portrait" alt="Chosen picture">').attr('src', URL.createObjectURL(file)));
+        }
+    });
+
+// Deleting a profile can't be undone, so ask first
+    $('#delete_form').on('submit', function () {
+        return window.confirm('Delete your profile? This cannot be undone.');
+    });
+
 // Votes as tally marks: four strokes, then a fifth across them. The number next to them has the full count.
     function drawTally(element, votes, isNew)
     {

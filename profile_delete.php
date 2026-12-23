@@ -14,7 +14,8 @@ $user_exist = Auth::requireLogin($db);
 
 // Deleting only happens from the profile page's own form, never from a link
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::checkCsrf($_POST['csrf_token'] ?? null)) {
-    header("Location: profile.php?url_action=unableToDelete");
+    Flash::set('delete_fail');
+    header('Location: profile.php');
     exit();
 }
 
@@ -28,5 +29,6 @@ if ($user_delete) {
     exit();
 }
 
-header("Location: profile.php?url_action=unableToDelete");
+Flash::set('delete_fail');
+header('Location: profile.php');
 exit();

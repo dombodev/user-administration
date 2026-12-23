@@ -3,36 +3,18 @@
 require __DIR__ . '/config/bootstrap.php';
 
 use Classes\Auth;
-use Classes\Avatar;
 use Classes\Database;
 
 // Database Instance
 $db = new Database();
 
 // Compare the session vs DB record
-$user_exist_db = Auth::requireLogin($db);
-$csrf_token = Auth::csrfToken();
-$profile_image = Avatar::url($user_exist_db['image']) ?? '/public/images/users/default.png';
-$delete_failed = ($_GET['url_action'] ?? '') === 'unableToDelete';
-?>
+$current_user = Auth::requireLogin($db);
+$voted_for = $db->checkUserReaction((int) $current_user['id'])['user_liked'] ?? '';
+$updated_at = $current_user['updated_at'] ? strtotime($current_user['updated_at']) : false;
 
-<?php require_once 'resources/views/profile/header.php'; ?>
+$page_title = 'Your profile';
 
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-  <script>
-      //Home
-    $('#homeButton').on('click', function(){
-      window.location.href= "index.php";
-    });
-    //Exit
-    $('#exitButton').on('click', function(){
-      window.location.href= "logout.php";
-    });
-    // Deleting a profile can't be undone, so ask first
-    $('#delete_form').on('submit', function(){
-      return window.confirm('Delete your profile? This cannot be undone.');
-    });
-  </script>
-
-  </body>
-</html>
+require_once 'resources/views/header.php';
+require_once 'resources/views/profile/show.php';
+require_once 'resources/views/footer.php';
