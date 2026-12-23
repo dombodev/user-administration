@@ -12,8 +12,8 @@ so the pull requests are merged in order.
 | 3 | Password pages and cleanup | Forgot and reset pages, remove unused template files, compress images | Done |
 | 4 | Votes | Show who you voted for; count votes by user id, not first name; store names in any alphabet | Done |
 | 5 | Account safety | Expiring reset links, unique email, login attempt limit, PHPMailer update | Done |
-| 6 | Uploads and tests | Keep uploads when the container is rebuilt; tests against a real database | Next |
-| 7 | Admin page | User list with search, edit and delete | |
+| 6 | Uploads and tests | Keep uploads when the container is rebuilt; tests against a real database | Done |
+| 7 | Admin page | User list with search, edit and delete | Next |
 | 8 | Portfolio finish | README, screenshots, demo users | |
 
 ## Decisions

@@ -21,13 +21,15 @@ The app works end to end. The 2026 refresh (`plans/backlog.md`) is under way.
 - Iteration 5: one account per email, reset links expire after an hour, five login or
   reset attempts per 15 minutes, PHPMailer 7. An existing database needs
   `_mysql/migrations/02_account_safety.sql`.
+- Iteration 6: uploads live in a Docker volume, are shrunk and lose their hidden data (such
+  as location); queries are tested against a real MySQL.
 
 ## Next
 
-- **Step:** iteration 6, uploads and tests.
+- **Step:** iteration 7, admin page.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Opus, medium effort.
-- **Opening line:** "Do iteration 6 of docs/plans/backlog.md."
+- **Opening line:** "Do iteration 7 of docs/plans/backlog.md."
 
 ## Owner's setup
 
