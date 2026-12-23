@@ -1,24 +1,14 @@
 <?xml version="1.0"?>
 <ruleset name="User Administration">
-    <description>{User Administration} coding standards requirements</description>
+    <description>User Administration coding standards</description>
 
-    <!-- Set the default coding standard -->
-    <rule ref="PSR12">
-        <!-- Set severity levels -->
-        <severity>6</severity>
-        <warning>6</warning>
-    </rule>
+    <rule ref="PSR12"/>
 
-    <!-- Exclude specific sniffs -->
-    <!-- <exclude name="Generic.PHP.LowerCaseConstant"/> -->
+    <file>.</file>
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="p"/>
 
-    <!-- File extensions to check -->
-    <file>**/*.php</file>
-    <file>**/*.js</file>
-    <file>**/*.css</file>
-
-    <!-- Ignore vendor and node_modules directories -->
     <exclude-pattern>*/vendor/*</exclude-pattern>
-    <exclude-pattern>*/node_modules/*</exclude-pattern>
     <exclude-pattern>*/tests/*</exclude-pattern>
 </ruleset>

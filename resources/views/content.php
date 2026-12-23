@@ -7,16 +7,16 @@
           <div class="row align-items-center">
             <div class="col-lg-6 mb-4">
               <?php
-                if (!isset($_SESSION['logged']) && empty($_SESSION['logged'])) {
-                    echo '<h1  data-aos="fade-up" data-aos-delay="100">Register here</h1>
+              if (!isset($_SESSION['logged']) && empty($_SESSION['logged'])) {
+                  echo '<h1  data-aos="fade-up" data-aos-delay="100">Register here</h1>
                     <p class="mb-4"  data-aos="fade-up" data-aos-delay="200">Join our forces...</p>
                     <p data-aos="fade-up" data-aos-delay="300">
                     <a href="#contact-section" class="btn btn-primary py-3 px-5 btn-pill">Register</a>
                 </p>';
-                } else {
-                    echo '<h1  data-aos="fade-up" data-aos-delay="100">Hello, ' . $_SESSION['firstName'] . '</h1>
+              } else {
+                  echo '<h1  data-aos="fade-up" data-aos-delay="100">Hello, ' . $_SESSION['firstName'] . '</h1>
               ';
-                }
+              }
                 ?>
             </div>
 

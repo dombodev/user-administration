@@ -1,4 +1,6 @@
-<?php require_once 'resources/views/forgot-password/header.php'; ?>
+<?php
+
+require_once 'resources/views/forgot-password/header.php'; ?>
 
     <div id="forgotten-container">
         <h1>Forgot Password ?</h1>
