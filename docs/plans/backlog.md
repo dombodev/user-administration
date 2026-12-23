@@ -8,8 +8,8 @@ so the pull requests are merged in order.
 |---|---|---|---|
 | 0 | Setup | Check script, git hook, agent notes, this backlog | Done |
 | 1 | Layout and home page | Shared header, menu and footer, user grid, sign-in and register forms, initials avatars | Done |
-| 2 | Profile, edit and user page | Works on phones, no hover-only details, real form fields | Next |
-| 3 | Password pages and cleanup | Forgot and reset pages, remove unused template files, compress images | |
+| 2 | Profile, edit and user page | Works on phones, no hover-only details, real form fields | Done |
+| 3 | Password pages and cleanup | Forgot and reset pages, remove unused template files, compress images | Next |
 | 4 | Votes | Show who you voted for; count votes by user id, not first name; store names in any alphabet | |
 | 5 | Account safety | Expiring reset links, unique email, login attempt limit, PHPMailer update | |
 | 6 | Uploads and tests | Keep uploads when the container is rebuilt; tests against a real database | |

@@ -2,8 +2,6 @@
 
 namespace Classes;
 
-use Classes\Validator;
-
 class Database
 {
     private string $driver;
@@ -257,7 +255,8 @@ class Database
     }
 
     /**
-     * Update user into the database
+     * Update user into the database. The names arrive already cleaned by Validator::trim();
+     * cleaning them twice would escape them twice.
      * @param string $firstName
      * @param string $lastName
      * @param string $email
@@ -270,10 +269,10 @@ class Database
 
         $pdo_request = $this->connection->prepare($pdo_query);
         $pdo_request->execute([
-            ':firstName' => Validator::trim($firstName),
-            ':lastName' => Validator::trim($lastName),
-            ':updated_at' => Validator::trim($updated_at),
-            ':email' => Validator::trim($email)
+            ':firstName' => $firstName,
+            ':lastName' => $lastName,
+            ':updated_at' => $updated_at,
+            ':email' => $email
         ]);
 
         $q_res = $pdo_request->rowCount();
