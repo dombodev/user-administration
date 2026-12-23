@@ -94,6 +94,17 @@ with known vulnerabilities. The tests run the real queries against a temporary M
 The step-by-step list is in [`docs/plans/backlog.md`](docs/plans/backlog.md), with one
 pull request per step.
 
+## Photos
+
+The demo members' portraits are free photos from [Unsplash](https://unsplash.com/license), by
+[Dwayne Joe](https://unsplash.com/photos/YGiy_bPfbtM),
+[Joseph Gonzalez](https://unsplash.com/photos/iFgRcqHznqg),
+[LinkedIn Sales Solutions](https://unsplash.com/photos/pAtA8xe_iVM),
+[Lance Reis](https://unsplash.com/photos/TTdJV-K1IUg),
+[Annika Palmari](https://unsplash.com/photos/RIt88XBR3G0) and
+[Troy Spoelma](https://unsplash.com/photos/EV8PPQG6zxY). The people in them have nothing to
+do with this project.
+
 ## Contact
 
 Doychin Borisov, [LinkedIn](https://www.linkedin.com/in/doychin-borisov/)

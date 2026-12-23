@@ -16,12 +16,13 @@ safety, tests against a real MySQL, and a README with demo accounts.
 - PHP 8.4 (supported until the end of 2028) and PHPStan 1.12.
 - **Manage members** is sorted by any column and split into pages of 10.
 - New members confirm their email before the first login, `_mysql/migrations/04_confirm_email.sql`.
+- Demo members have free Unsplash portraits, credited in the README; new screenshots.
 
 An existing database needs all four migrations, in order (`_mysql/migrations/README.md`).
 
 ## Next
 
-New demo photos. Before a public deployment, do the first parked item and change the
+Nothing planned. Before a public deployment, do the first parked item and change the
 demo passwords.
 
 ## Parked
