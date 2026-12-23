@@ -20,7 +20,7 @@ if (
 }
 
 $file = $_FILES['fileToUpload'];
-$images_dir = rtrim($_ENV['USER_IMAGES_DIR'] ?? 'public/images/users', '/') . '/';
+$images_dir = rtrim(($_ENV['USER_IMAGES_DIR'] ?? '') ?: 'public/images/users', '/') . '/';
 
 // The type comes from the file's own content; the name and extension sent by the browser prove nothing
 $allowed_types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
