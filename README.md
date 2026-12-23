@@ -1,131 +1,98 @@
-<div id="top"></div>
+# User Administration
 
-<div align="center">
-    <a href="https://gitlab.com/dobodev/user-administration/README.md">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
+A member directory where everyone gets one vote. People register, build a profile, upload
+a picture and vote for one other member; administrators manage the list.
 
-  <h3 align="center">User Administration</h3>
+It is written in plain PHP, without a framework: sessions, logins, database access and file
+uploads are all in the code you see here. The core dates from 2020. A refresh in 2026 added
+a new interface, an admin page and tests, and kept that core recognisable.
 
-<!-- TABLE OF CONTENTS -->
-<details open>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
+![Home page on a desktop](docs/screenshots/home-desktop.jpg)
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
-![home](images/screenshots/home.png)
+| Phone | Manage members |
+|---|---|
+| <img src="docs/screenshots/home-phone.jpg" alt="Home page on a phone" width="260"> | <img src="docs/screenshots/admin-desktop.jpg" alt="Administrator's list of members" width="560"> |
 
-![forgot2](images/screenshots/forgot2.png)
+## What it does
 
-![like1](images/screenshots/like1.png)
+- **Accounts:** register, log in, change your name, delete your profile.
+- **Votes:** one per member. Vote, move it or take it back without reloading the page.
+- **Pictures:** uploads are resized and stripped of hidden data such as location. Members
+  without a picture get their initials.
+- **Password reset** by email, with a link that works once, for one hour.
+- **Administration:** search, edit and delete members, and choose who is an administrator.
 
-![like5](images/screenshots/like5.png)
+## Run it
 
-![login5](images/screenshots/login5.png)
+You need Docker with Compose.
 
-![register2](images/screenshots/register2.png)
+```bash
+git clone https://github.com/dombodev/user-administration.git
+cd user-administration
+cp .env.example .env
+docker compose up -d --build
+```
 
-- **Web App for Users Management**
-- **Storing data in a database**
-- **Users CRUD operations via AJAX requests**
-- **Users profile updates, avatar images**
-- **Users Administration via Admin**
-- **Email confirmation on registration, forgot password functionality**
-- **Vote system for users**
-- **Vote system for registered users**
-- **Top Users accordion menu**
+Give MySQL about 20 seconds on the first start, then open <http://localhost:8004>.
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+| Demo account | Email | Password |
+|---|---|---|
+| Administrator | `admin@example.com` | `demo1234` |
+| Member | `anna@example.com` | `demo1234` |
 
-<!-- BULIT WITH -->
-### Built-With
-* [![PHP][PHP.net]][PHP-url]
-* [![MySQL][MySQL.com]][MySQL-url]
-* [![Bootstrap][Bootstrap.com]][Bootstrap-url]
-* [![Javascript][JavaScript.org]][JavaScript-url]
-* [![JQuery][JQuery.com]][JQuery-url]
-* [![Apache][Apache.org]][Apache-url]
-* [![CSS][CSS.org]][CSS-url]
-* [![HTML][HTML.org]][HTML-url]
+These passwords are public. Change them, and the ones in `.env`, before putting a copy
+online.
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+No mail server is needed to try the password reset. The link is written to the log:
 
-<!-- GETTING STARTED -->
-## Getting Started
+```bash
+docker logs user_administration_php_apache_container 2>&1 | grep "reset link"
+```
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+If you already have a database from an older version, bring it up to date with the steps
+in [`_mysql/migrations`](_mysql/migrations/README.md).
 
+## How it is built
 
-### Installation
-1. **Clone the repository**: into your local machine server directory /user-administration
-- [git clone https://gitlab.com/dobodev/user-administration.git](https://gitlab.com/dobodev/user-administration.git)
-2. **Navigate to the project directory**:
-- cd user-administration
-3. Rename the file [.env.example] => [.env]
-4. Set the correct environment variables into the [.env] file
+PHP 8.2, MySQL 8.4 through PDO, Apache, Bootstrap 4 for the grid, jQuery, PHPMailer and
+Docker Compose. Everything else is written here.
 
-### localhost || VM
-**Database Setup**:
-- import database dump from *_mysql/* folder
+| Where | What |
+|---|---|
+| `*.php` in the root | One script per page or form |
+| `Classes/` | Database queries, login and form protection, uploads, messages |
+| `resources/views/` | The HTML of each page |
+| `public/css/app.css`, `public/js/index.js` | The whole interface |
+| `_mysql/` | The database with demo data, and its migrations |
 
-**Install Prerequisites**
-- cd project root/ =>  composer dump-autolad, so we can use the composer's autoloader for our classes
-- cd project root/ => composer update to install required dependencies
+Some of the details:
 
-**Serve the app**
--- Run your local server in the app root directory
+- Every query is a prepared statement, and every form that changes something carries a
+  token against forged requests.
+- Passwords are hashed, reset links are stored only as a hash, and five wrong passwords
+  pause the login for 15 minutes.
+- The database itself guarantees one vote per member and one account per email.
+- An upload is accepted for what the file contains, not for its name.
+- Pages are laid out for phones first and work with a keyboard.
 
-### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
-- **docker compose up --build**
-- *(default run setup): go to  http://localhost:8004/*
+## Checks
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+```bash
+ops/gate.sh
+```
 
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-* <strong></strong>
+It runs code style (PSR-12), static analysis (PHPStan), the tests and a check for packages
+with known vulnerabilities. The tests run the real queries against a temporary MySQL.
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+## Before and after
 
-<!-- CONTACT -->
+| 2024 | 2026 |
+|---|---|
+| <img src="docs/screenshots/before-2024.jpg" alt="The old home page" width="420"> | <img src="docs/screenshots/home-desktop.jpg" alt="The new home page" width="420"> |
+
+The step-by-step list is in [`docs/plans/backlog.md`](docs/plans/backlog.md), with one
+pull request per step.
+
 ## Contact
-LinkedIn - [https://www.linkedin.com/in/doychin-borisov/](https://www.linkedin.com/in/doychin-borisov/)
 
-### Built With
-<!-- MARKDOWN LINKS & IMAGES -->
-[PHP.net]: https://img.shields.io/badge/php-%23777BB4.svg?style=for-the-badge&logo=php&logoColor=white
-[PHP-url]: https://www.php.net/
-[MySQL.com]: https://img.shields.io/badge/mysql-%2300f.svg?style=for-the-badge&logo=mysql&logoColor=white
-[MySQL-url]: https://www.mysql.com/
-[Bootstrap.com]: https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white
-[Bootstrap-url]: https://getbootstrap.com
-[JQuery.com]: https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white
-[JQuery-url]: https://jquery.com
-[JavaScript.org]: https://img.shields.io/badge/-JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black
-[JavaScript-url]: https://developer.mozilla.org/en-US/docs/Web/JavaScript
-[Apache.org]: https://img.shields.io/badge/apache-%23D42029.svg?style=for-the-badge&logo=apache&logoColor=white
-[Apache-url]: https://httpd.apache.org
-[CSS.org]: https://img.shields.io/badge/css3-%231572B6.svg?style=for-the-badge&logo=css3&logoColor=white
-[CSS-url]: https://developer.mozilla.org/en-US/docs/Web/CSS
-[HTML.org]: https://img.shields.io/badge/html5-%23E34F26.svg?style=for-the-badge&logo=html5&logoColor=white
-[HTML-url]: https://developer.mozilla.org/en-US/docs/Web/HTML
-
-[linkedin-url]: https://www.linkedin.com/in/doychin-borisov/
-
-
+Doychin Borisov, [LinkedIn](https://www.linkedin.com/in/doychin-borisov/)
