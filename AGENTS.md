@@ -58,6 +58,9 @@ git config core.hooksPath .githooks   # once per clone
 
 - The app container has no source mount. A code change shows in the browser only
   after `docker compose up -d --build`.
+- The image has no `.env`. `compose.yaml` passes each setting to the app by name, so a new
+  setting goes in both `.env.example` and `compose.yaml`. After editing `.env`, run
+  `docker compose up -d` again.
 - Pictures live in the `user_administration_uploads` volume, mounted over
   `public/images/users`. A photo added to that folder in the repo reaches only new volumes.
 - `tests/Integration` runs against `mysql_test`, which `ops/gate.sh` starts and removes;

@@ -1,0 +1,13 @@
+# Everything in the image sits under Apache's document root. Keep out what must never be served
+.git
+.env
+_mysql
+
+# Local leftovers: Composer installs vendor/ inside the image
+vendor
+.phpunit.cache
+reports
+phpstan.neon
+.phpcs.xml
+.vscode
+.DS_Store

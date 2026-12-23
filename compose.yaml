@@ -8,12 +8,24 @@ services:
     image: user_administration_php_apache
     container_name: user_administration_php_apache_container
     restart: unless-stopped
+    # The image has no .env: the app gets its settings from here
     environment:
+      - APP_NAME=${APP_NAME}
+      - APP_ENV=${APP_ENV}
+      - APP_URL=${APP_URL}
+      - USER_IMAGES_DIR=${USER_IMAGES_DIR:-}
+      - DB_CONNECTION_DRIVER=${DB_CONNECTION_DRIVER}
       - DB_HOST=${DB_HOST}
       - DB_PORT=${DB_PORT}
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - DB_DATABASE=${DB_DATABASE}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+      - MAIL_ENCRYPTION=${MAIL_ENCRYPTION:-}
+      - MAIL_FROM_ADDRESS=${MAIL_FROM_ADDRESS:-no-reply@example.test}
     ports:
       - 8004:80
     volumes:

@@ -7,7 +7,7 @@ session_start();
 require __DIR__ . '/../vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
-$dotenv->load();
+$dotenv->safeLoad(); // In Docker there is no .env file: compose.yaml passes the settings in
 
 // Errors are shown on screen in development only; everywhere else they go to the log
 $is_dev = in_array(strtolower($_ENV['APP_ENV'] ?? ''), ['dev', 'development', 'local'], true);
