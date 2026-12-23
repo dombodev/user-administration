@@ -2,7 +2,9 @@
 
 require __DIR__ . '/config/bootstrap.php';
 
+use Classes\AttemptLimit;
 use Classes\Flash;
+use Classes\Mailer;
 use Classes\User;
 use Classes\Validator;
 
@@ -45,6 +47,16 @@ if ($user->userExist($email_reg)) {
     exit();
 }
 
+// Each registration sends an email to an address nobody has checked yet, so one visitor gets only a few
+$limit = new AttemptLimit($user, 'register', '');
+
+if ($limit->isReached()) {
+    Flash::set('too_many_attempts');
+    header('Location: index.php#register');
+    exit();
+}
+$limit->record();
+
 // Save the new user
 try {
     $user_created = $user->userCreate($firstName, $lastName, $email_reg, $password_reg);
@@ -58,6 +70,13 @@ try {
     exit();
 }
 
-Flash::set($user_created ? 'profile_created' : 'db_fail');
+if (!$user_created) {
+    Flash::set('db_fail');
+} elseif (Mailer::sendConfirmation($user, $email_reg)) {
+    Flash::set('profile_created');
+} else {
+    Flash::set('confirm_mail_fail');
+}
+
 header('Location: index.php');
 exit();

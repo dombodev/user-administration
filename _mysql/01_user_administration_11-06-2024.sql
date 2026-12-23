@@ -57,11 +57,14 @@ CREATE TABLE `users` (
   `firstName` varchar(40) NOT NULL,
   `lastName` varchar(40) NOT NULL,
   `email` varchar(40) NOT NULL,
+  `email_confirmed_at` datetime DEFAULT NULL,
   `logged` varchar(50) DEFAULT NULL,
   `password` varchar(99) NOT NULL,
   `is_admin` tinyint unsigned NOT NULL DEFAULT '0',
   `reset_string` char(64) DEFAULT NULL,
   `reset_expires_at` datetime DEFAULT NULL,
+  `confirm_string` char(64) DEFAULT NULL,
+  `confirm_expires_at` datetime DEFAULT NULL,
   `image` varchar(100) DEFAULT NULL,
   `created_at` varchar(30) DEFAULT NULL,
   `updated_at` varchar(30) DEFAULT NULL,
@@ -77,7 +80,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 -- Every demo account has the password demo1234
-INSERT INTO `users` VALUES (1,'Admin','Admin','admin@example.com',NULL,'$2y$10$VrMpLfv0ZmGuWpwL/Pnl/O.nmKVazQOcQ/nil8DId6mBXvABEUWAy',1,NULL,NULL,'images/users/administrator.jpg','2020-06-10 13:16:30','2020-12-29 09:07:42'),(4,'Jimmy','Rivera','jimmy@example.com',NULL,'$2y$10$NcfOi6h/mdS98KQ8RgH4BejriWpifB/Vlq.7j3dN0FDsH9E7r5DtK',0,NULL,NULL,'images/users/jimmy.jpg','2020-06-10 13:16:30','2020-06-17 11:35:47'),(5,'Anna','Maria','anna@example.com',NULL,'$2y$10$tfRq3npzWEtHqNPdFmAMyOAqdv2CeYWZ1bj.X5KrTMGQQXgsvozyO',0,NULL,NULL,'images/users/anna.jpg','2020-06-10 13:16:30','2020-06-10 13:16:30'),(7,'Jenna','Smith','jenna@example.com',NULL,'$2y$10$br1vSGSvTN3IRD3dJJrRzOviZxVlaaj1S3nyQvbu64jt9MYtGGJrG',0,NULL,NULL,'images/users/jenna.jpg','2020-07-18 18:16:49','2020-07-18 18:16:49'),(8,'George','Brimas','george@example.com',NULL,'$2y$10$hiLmlTJ2cPvMjfpn1rDYvuGlj.ERxmjOkqn/Un9EYe1ERQlR9lxoq',0,NULL,NULL,'images/users/george.jpg','2020-12-30 01:17:52','2020-12-30 01:57:47'),(9,'Hector','Bronson','hector@example.com',NULL,'$2y$10$hwwHMScbZnprP7RWce/SPOFwvAM/KO7m/3UBMhRfUhk4LgYG/TTXu',0,NULL,NULL,'images/users/hector.jpg','2020-12-31 19:54:18','2020-12-31 08:11:07');
+INSERT INTO `users` VALUES (1,'Admin','Admin','admin@example.com','2020-06-10 13:16:30',NULL,'$2y$10$VrMpLfv0ZmGuWpwL/Pnl/O.nmKVazQOcQ/nil8DId6mBXvABEUWAy',1,NULL,NULL,NULL,NULL,'images/users/administrator.jpg','2020-06-10 13:16:30','2020-12-29 09:07:42'),(4,'Jimmy','Rivera','jimmy@example.com','2020-06-10 13:16:30',NULL,'$2y$10$NcfOi6h/mdS98KQ8RgH4BejriWpifB/Vlq.7j3dN0FDsH9E7r5DtK',0,NULL,NULL,NULL,NULL,'images/users/jimmy.jpg','2020-06-10 13:16:30','2020-06-17 11:35:47'),(5,'Anna','Maria','anna@example.com','2020-06-10 13:16:30',NULL,'$2y$10$tfRq3npzWEtHqNPdFmAMyOAqdv2CeYWZ1bj.X5KrTMGQQXgsvozyO',0,NULL,NULL,NULL,NULL,'images/users/anna.jpg','2020-06-10 13:16:30','2020-06-10 13:16:30'),(7,'Jenna','Smith','jenna@example.com','2020-06-10 13:16:30',NULL,'$2y$10$br1vSGSvTN3IRD3dJJrRzOviZxVlaaj1S3nyQvbu64jt9MYtGGJrG',0,NULL,NULL,NULL,NULL,'images/users/jenna.jpg','2020-07-18 18:16:49','2020-07-18 18:16:49'),(8,'George','Brimas','george@example.com','2020-06-10 13:16:30',NULL,'$2y$10$hiLmlTJ2cPvMjfpn1rDYvuGlj.ERxmjOkqn/Un9EYe1ERQlR9lxoq',0,NULL,NULL,NULL,NULL,'images/users/george.jpg','2020-12-30 01:17:52','2020-12-30 01:57:47'),(9,'Hector','Bronson','hector@example.com','2020-06-10 13:16:30',NULL,'$2y$10$hwwHMScbZnprP7RWce/SPOFwvAM/KO7m/3UBMhRfUhk4LgYG/TTXu',0,NULL,NULL,NULL,NULL,'images/users/hector.jpg','2020-12-31 19:54:18','2020-12-31 08:11:07');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 

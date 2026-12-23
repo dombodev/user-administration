@@ -11,12 +11,14 @@ $db = new Database();
 
 $user = $db->selectUserById((int) ($_GET['id'] ?? 0));
 
-if (!$user) {
+$current_user = Auth::user($db);
+
+// Until the email is confirmed only administrators see the member
+if (!$user || (!$user['email_confirmed_at'] && empty($current_user['is_admin']))) {
     header("Location: index.php");
     exit();
 }
 
-$current_user = Auth::user($db);
 $voted_for = $current_user ? $db->checkUserReaction((int) $current_user['id']) : [];
 
 $page_title = $user['firstName'] . ' ' . $user['lastName'];

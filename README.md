@@ -15,7 +15,7 @@ a new interface, an admin page and tests, and kept that core recognisable.
 
 ## What it does
 
-- **Accounts:** register, log in, change your name, delete your profile.
+- **Accounts:** register, confirm your email, log in, change your name, delete your profile.
 - **Votes:** one per member. Vote, move it or take it back without reloading the page.
 - **Pictures:** uploads are resized and stripped of hidden data such as location. Members
   without a picture get their initials.
@@ -43,10 +43,11 @@ Give MySQL about 20 seconds on the first start, then open <http://localhost:8004
 These passwords are public. Change them, and the ones in `.env`, before putting a copy
 online.
 
-No mail server is needed to try the password reset. The link is written to the log:
+No mail server is needed to try registration or the password reset. The links are written to
+the log:
 
 ```bash
-docker logs user_administration_php_apache_container 2>&1 | grep "reset link"
+docker logs user_administration_php_apache_container 2>&1 | grep "link for"
 ```
 
 If you already have a database from an older version, bring it up to date with the steps

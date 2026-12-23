@@ -148,6 +148,45 @@ class DatabaseQueriesTest extends TestCase
         }
     }
 
+    public function testAMemberIsPublicOnlyAfterConfirmingTheEmail(): void
+    {
+        $member = $this->member('Anna', 'anna@example.test');
+        $public = fn (): bool => in_array($member['id'], array_column($this->db->selectUsersAll(), 'id'), true);
+
+        $this->db->setUserConfirmString('old', 'anna@example.test');
+        $this->db->setUserConfirmString('token', 'anna@example.test');
+
+        $this->assertFalse($public());
+        $this->assertSame([], $this->db->selectUserConfirmString(''));
+        $this->assertSame([], $this->db->selectUserConfirmString('old'));
+        $this->assertSame($member['id'], $this->db->selectUserConfirmString('token')['id']);
+
+        $this->db->confirmUserEmail($member['id']);
+
+        $this->assertTrue($public());
+        $this->assertSame([], $this->db->selectUserConfirmString('token'));
+        // A confirmed member gets no new link
+        $this->assertSame(0, $this->db->setUserConfirmString('again', 'anna@example.test'));
+    }
+
+    public function testConfirmationLinkExpires(): void
+    {
+        $this->member('Anna', 'anna@example.test');
+        $this->db->setUserConfirmString('token', 'anna@example.test');
+        $this->pdo->exec("UPDATE users SET confirm_expires_at = now() - INTERVAL 1 SECOND
+            WHERE email = 'anna@example.test'");
+
+        $this->assertSame([], $this->db->selectUserConfirmString('token'));
+    }
+
+    public function testResettingThePasswordConfirmsTheEmail(): void
+    {
+        $member = $this->member('Anna', 'anna@example.test');
+        $this->db->updateUserPassword('new-hash', $member['id']);
+
+        $this->assertNotNull($this->db->selectUserById($member['id'])['email_confirmed_at']);
+    }
+
     public function testResetLinkWorksOnceAndLogsOut(): void
     {
         $member = $this->member('Anna', 'anna@example.test');
