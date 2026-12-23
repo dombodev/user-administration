@@ -93,7 +93,7 @@
 
 ### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
 - **docker compose up --build**
-- *(default run setup): go to  http://localhost:8008/*
+- *(default run setup): go to  http://localhost:8004/*
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

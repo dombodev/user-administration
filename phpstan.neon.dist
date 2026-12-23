@@ -1,7 +1,7 @@
 parameters:
     level: 6
     paths:
-        - classes
+        - Classes
     excludePaths:
         analyse:
             - %currentWorkingDirectory%/vendor

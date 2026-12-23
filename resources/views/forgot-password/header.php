@@ -9,7 +9,3 @@
 </head>
 
 <body>
-    <div id="login-button">
-        <img src="https://dqcgrsy5v35b9.cloudfront.net/cruiseplanner/assets/img/icons/login-w-icon.png">
-        </img>
-    </div>

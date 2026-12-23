@@ -96,11 +96,11 @@ class DatabaseTest extends TestCase
             ->expects($this->once())
             ->method('insertUserDatabase')
             ->with('admin', 'admin', 'admin@gmail.com', 'pass')
-            ->willReturn(['admin', 'admin', 'admin@gmail.com', 'pass']);
+            ->willReturn(1);
 
         $result = $this->databaseMocker->insertUserDatabase('admin', 'admin', 'admin@gmail.com', 'pass');
 
-        $this->assertEquals($result, ['admin', 'admin', 'admin@gmail.com', 'pass']);
+        $this->assertEquals($result, 1);
     }
 
     public function testDeleteUserDatabase(): void

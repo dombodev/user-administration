@@ -42,10 +42,13 @@ $(document).ready(function () {
 // '';
 
 //Retype the 2-forms-fields with the sessionStorage
-    $('#email_login').val(email_login_session);
-    $('#firstName').val(firstName_session);
-    $('#lastName').val(lastName_session);
-    $('#email_reg').val(email_session);
+    // These globals are printed by index.php only; other pages load this file too
+    if (typeof email_login_session !== 'undefined') {
+        $('#email_login').val(email_login_session);
+        $('#firstName').val(firstName_session);
+        $('#lastName').val(lastName_session);
+        $('#email_reg').val(email_session);
+    }
 
 //save the send-email-field-data for the session on input-change
     $('#email_login, #firstName, #lastName, #subject, #email_reg, #textarea').on('change', function () {
@@ -84,6 +87,8 @@ $(document).ready(function () {
         register_pass_check = check;
     });
     $('#formRegister').submit(function (event) {
+        // Check again on submit: autofill and paste never fire keyup
+        register_pass_check = passwordCompare($('#password_reg').val(), $('#repassword').val());
         if (register_pass_check === false) {
             event.preventDefault();
         }
@@ -96,6 +101,7 @@ $(document).ready(function () {
         reset_pass_check = check;
     });
     $('#formReset').submit(function (event) {
+        reset_pass_check = passwordCompare($('#resetpassword').val(), $('#reresetpassword').val());
         if (reset_pass_check == false) {
             event.preventDefault();
         }
@@ -105,9 +111,8 @@ $(document).ready(function () {
 // Sesssion user data
 // var logged = '<?php //echo ( isset($logged_user) ? json_encode($logged_user) : ''); ?>';
 
-    if (logged != '') {
-        var logged_arr = JSON.parse(logged);
-    }
+    // `logged` is printed by index.php as an array: empty for visitors, one row for a logged user
+    var logged_arr = (typeof logged !== 'undefined' && Array.isArray(logged)) ? logged : [];
 
 
     //TODO:  Detect logged user has already liked someone, and highlight the thumb/counter
@@ -135,7 +140,7 @@ $(document).ready(function () {
 // Like/Dislike functionality
     $(".container").on('click', '.liker', function () {
         // console.log(logged_arr[0].email);
-        if (logged_arr.length == 0 || logged_arr == undefined) {
+        if (logged_arr.length == 0) {
         // alert('Only registered users allowed to vote');
             bootbox.alert({
                 message: "Only registered users are allowed to vote!",
@@ -145,26 +150,20 @@ $(document).ready(function () {
             return;
         }
 
-        var logged_user_id = logged_arr[0].id;
-
         var clickedBtn = $(this);
         var currentClickedName = clickedBtn.closest(".owl-item").find("#user_name").text();
         var currentClickedLikes = parseInt(clickedBtn.next().find('#num_likes').text());
 
-        if (clickedBtn.hasClass('fa-active')) {
-            action = 'dislike';
-        } else if (!clickedBtn.hasClass('fa-active')) {
-            action = 'like';
-        }
+        var action = clickedBtn.hasClass('fa-active') ? 'dislike' : 'like';
 
         // AJAX request, to save the data
         $.ajax({
             method: "POST",
             url: "ratings.php",
             data:{
-                name: currentClickedName,
-                visitor_id: logged_user_id,
-                action: action
+                name: $.trim(currentClickedName),
+                action: action,
+                csrf_token: csrfToken
             },
             success: function (data) {
                 if (action == 'like') {

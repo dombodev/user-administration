@@ -46,7 +46,7 @@
                     >
                 </div>
                 <div class="form-group">
-                  <input type="submit" class="btn btn-primary btn-pill" value="Sign up" id="submit">
+                  <input type="submit" class="btn btn-primary btn-pill" value="Sign in" id="submit">
                     <a href="forgot_password.php" class="btn btn-link" value="Forgot password" id="forgot_pass">
                         Forgot password
                     </a>
@@ -55,9 +55,7 @@
               </form>
             </div>';
             } else {
-                $user_img = $user_exist_db["image"] != '' && file_exists($user_exist_db["image"]) ?
-                    $user_exist_db["image"] :
-                    "/public/images/users/default.png";
+                $user_img = Classes\Avatar::url($user_exist_db["image"] ?? null);
                 echo'<div class="col-lg-5 ml-auto" data-aos="fade-up" data-aos-delay="500" style="display: table;">
                 <a href="profile.php">
                     <img src="' . $user_img . '"
@@ -93,12 +91,9 @@
           <?php foreach ($all_users as $user) { ?>
             <div class="course bg-white h-100 align-self-stretch user-profile">
               <figure class="m-0">
-                <a href="course-single.php?character=<?php echo $user['firstName']; ?>">
-                    <img src="<?php echo ($user["image"] != '' && file_exists($user['image']) ?
-                        $user['image'] :
-                        '/public/images/users/default.png' ); ?>
-                        "
-                    alt="Image Failed"
+                <a href="course-single.php?character=<?php echo urlencode($user['firstName']); ?>">
+                    <img src="<?php echo Classes\Avatar::url($user['image']); ?>"
+                    alt="<?php echo $user['firstName']; ?>"
                     class="img-fluid"
                     >
                 </a>
@@ -146,17 +141,15 @@
     <div class="row justify-content-center align-items-center">
       <div class="col-md-8 text-center testimony">
         <!-- TODO: update changes top-user without reload -->
-        <img src="<?php echo ($top_user[0]["image"] != '' && file_exists($top_user[0]['image']) ?
-            $top_user[0]['image'] :
-            '/public/images/users/default.png' ); ?>"
-            alt="Image"
+        <img src="<?php echo Classes\Avatar::url($top_user[0]['image'] ?? null); ?>"
+            alt="Top user"
             class="img-fluid w-25 mb-4 rounded-circle"
         >
         <!-- <h3 class="mb-4">Most Liked User</h3> -->
         <blockquote>
           <p>&ldquo; Current Top User :
             <strong>
-                <?php echo ($top_user[0]['firstName'] ? $top_user[0]['firstName'] : 'Unknown'); ?>
+                <?php echo ($top_user[0]['firstName'] ?? 'Unknown'); ?>
             </strong> &rdquo;
         </p>
         </blockquote>
@@ -237,7 +230,7 @@
       </div>
     </div>';
     } else {
-        $reset_password = $_GET['reset_password'] != '' ? $_GET['reset_password'] : '';
+        $reset_password = htmlspecialchars((string) $_GET['reset_password'], ENT_QUOTES);
         echo '<div class="site-section bg-light" id="contact-section">
       <div class="container">
         <div class="row justify-content-center">

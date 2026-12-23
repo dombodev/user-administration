@@ -50,8 +50,9 @@ class Database
         try {
             $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
         } catch (\PDOException $e) {
-            print "Database Connection Error: " . $e->getMessage();
-            die();
+            error_log('Database connection error: ' . $e->getMessage());
+            http_response_code(503);
+            die('Sorry, the database is unavailable right now.');
         }
     }
 
@@ -83,7 +84,7 @@ class Database
         $result_sql = $this->connection->prepare($sql);
         $result_sql->execute([':name' => $name]);
 
-        return $result_sql->fetch(\PDO::FETCH_ASSOC);
+        return $result_sql->fetch(\PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
@@ -161,14 +162,16 @@ class Database
     */
     public function selectUserResetstring(string $reset_string): array
     {
+        // An empty token must never match the users that have no reset pending
+        if ($reset_string === '') {
+            return [];
+        }
 
         $pdo_query = "SELECT * FROM $this->users_table WHERE reset_string=:reset_string";
         $pdo_request = $this->connection->prepare($pdo_query);
         $pdo_request->execute([':reset_string' => $reset_string]);
 
-        $q_res = $pdo_request->fetch(\PDO::FETCH_ASSOC);
-
-        return $q_res;
+        return $pdo_request->fetch(\PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
@@ -197,9 +200,9 @@ class Database
      * @param string $lastName
      * @param string $email
      * @param string $password
-     * @return array<mixed> array
+     * @return int affected rows
     */
-    public function insertUserDatabase(string $firstName, string $lastName, string $email, string $password): array
+    public function insertUserDatabase(string $firstName, string $lastName, string $email, string $password): int
     {
         $pdo_query = "INSERT INTO $this->users_table (firstName, lastName, email, password, created_at, updated_at)
         VALUES(:firstName, :lastName, :email, :password, now(), now())";
@@ -212,24 +215,37 @@ class Database
             ':password' => $password
         ]);
 
-        $q_res = $pdo_request->fetch(\PDO::FETCH_ASSOC);
-
-        return $q_res;
+        return $pdo_request->rowCount();
     }
 
     /**
-     * Insert user into the database
+     * Delete the user, together with the vote that user has cast
      * @param string $email
     */
     public function deleteUserDatabase(string $email): int
     {
-        $pdo_query = "DELETE FROM $this->users_table WHERE email=:email_p";
-        $pdo_request = $this->connection->prepare($pdo_query);
-        $pdo_request->execute([':email_p' => $email]);
+        // The vote row references users.id (ON DELETE RESTRICT), so it has to go first
+        $this->connection->beginTransaction();
 
-        $q_res = $pdo_request->rowCount();
+        try {
+            $votes = $this->connection->prepare(
+                "DELETE FROM $this->counter_table
+                WHERE user_id = (SELECT id FROM $this->users_table WHERE email=:email_p)"
+            );
+            $votes->execute([':email_p' => $email]);
 
-        return $q_res;
+            $pdo_request = $this->connection->prepare("DELETE FROM $this->users_table WHERE email=:email_p");
+            $pdo_request->execute([':email_p' => $email]);
+
+            $this->connection->commit();
+        } catch (\PDOException $e) {
+            $this->connection->rollBack();
+            error_log('Unable to delete user: ' . $e->getMessage());
+
+            return 0;
+        }
+
+        return $pdo_request->rowCount();
     }
 
     /**
@@ -260,14 +276,13 @@ class Database
     /**
      * Update user password into the database
      * @param string $pass
-     * @param string $id
+     * @param int $id
     */
-    public function updateUserPassword(string $pass, string $id): int
+    public function updateUserPassword(string $pass, int $id): int
     {
-
-        $pdo_query = "UPDATE $this->users_table SET password=:pass WHERE id=:id";
+        $pdo_query = "UPDATE $this->users_table SET password=:pass, reset_string=NULL WHERE id=:id";
         $pdo_request = $this->connection->prepare($pdo_query);
-        $pdo_request->execute([':pass' => $pass, 'id' => $id]);
+        $pdo_request->execute([':pass' => $pass, ':id' => $id]);
 
         $q_res = $pdo_request->rowCount();
 
@@ -325,9 +340,9 @@ class Database
       /**
      * Save the liked user name data into the database
      * @param string $user_liked
-     * @param string $visitor_id
+     * @param int $visitor_id
     */
-    public function likeUser($user_liked, $visitor_id): int
+    public function likeUser(string $user_liked, int $visitor_id): int
     {
         $user_reacted = "SELECT * FROM $this->counter_table WHERE user_id=:visitor_id";
         $user_reacted_q = $this->connection->prepare($user_reacted);
@@ -344,9 +359,9 @@ class Database
             $pdo_query_upd = "UPDATE $this->counter_table SET user_liked=:user_liked, created_at=now()
             WHERE user_id=:visitor_id";
             $pdo_request_upd = $this->connection->prepare($pdo_query_upd);
-            $pdo_request_upd->execute(['
-                :user_liked' => Validator::trim($user_liked),
-                'visitor_id' => Validator::trim($visitor_id)
+            $pdo_request_upd->execute([
+                ':user_liked' => $user_liked,
+                ':visitor_id' => $visitor_id
             ]);
 
             return $pdo_request_upd->rowCount();
@@ -356,9 +371,9 @@ class Database
     /**
      * Save the liked user name data into the database
      * @param string $user_liked
-     * @param string $visitor_id
+     * @param int $visitor_id
     */
-    public function unLikeUser(string $user_liked, string $visitor_id): int
+    public function unLikeUser(string $user_liked, int $visitor_id): int
     {
         $pdo_query = "DELETE FROM $this->counter_table WHERE user_liked=:user_liked AND user_id=:visitor_id ";
         $pdo_request = $this->connection->prepare($pdo_query);
@@ -371,18 +386,16 @@ class Database
 
     /**
      * Check the user reaction for likes
-     * @param string $logged_user_id
+     * @param int $logged_user_id
      * @return array<mixed> array
      */
-    public function checkUserReaction(string $logged_user_id): array
+    public function checkUserReaction(int $logged_user_id): array
     {
         $pdo_query = "SELECT user_liked FROM $this->counter_table WHERE user_id=:logged_user_id ";
         $pdo_request = $this->connection->prepare($pdo_query);
         $pdo_request->execute([':logged_user_id' => $logged_user_id ]);
 
-        $result = $pdo_request->fetch(\PDO::FETCH_ASSOC);
-
-        return $result;
+        return $pdo_request->fetch(\PDO::FETCH_ASSOC) ?: [];
     }
 
     /**
