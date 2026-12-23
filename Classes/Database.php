@@ -93,7 +93,7 @@ class Database
     */
     public function selectUserById(int $id): array
     {
-        $sql = "SELECT id, firstName, lastName, email, image, is_admin, created_at,
+        $sql = "SELECT id, firstName, lastName, email, email_confirmed_at, image, is_admin, created_at,
                 (
                     SELECT COUNT(*)
                     FROM $this->counter_table
@@ -107,7 +107,8 @@ class Database
     }
 
     /**
-     * Select User data from tbl-users and count likes from tbl-counter_table per user. Returns user data as AssocArray
+     * Select User data from tbl-users and count likes from tbl-counter_table per user.
+     * Members who haven't confirmed their email are left out. Returns user data as AssocArray
      * @param bool $topUser
      * @return array<mixed> array
      *
@@ -126,6 +127,7 @@ class Database
 				FROM $this->users_table
 				LEFT JOIN $this->counter_table
 				ON $this->users_table.id = $this->counter_table.user_id
+				WHERE $this->users_table.email_confirmed_at IS NOT NULL
 				ORDER BY likes DESC, $this->users_table.id
 				LIMIT 1";
 
@@ -148,6 +150,7 @@ class Database
 				FROM $this->users_table
 				LEFT JOIN $this->counter_table
 				ON $this->users_table.id = $this->counter_table.user_id
+				WHERE $this->users_table.email_confirmed_at IS NOT NULL
 				ORDER BY $this->users_table.id";
 
             $result_sql = $this->connection->query($sql, \PDO::FETCH_ASSOC);
@@ -174,7 +177,7 @@ class Database
         $order = self::SORTS[$sort] ?? self::SORTS['name'];
         $offset = (max(1, $page) - 1) * self::PAGE_SIZE;
 
-        $sql = "SELECT id, firstName, lastName, email, image, is_admin,
+        $sql = "SELECT id, firstName, lastName, email, email_confirmed_at, image, is_admin,
                 (
                     SELECT COUNT(*)
                     FROM $this->counter_table
@@ -343,13 +346,15 @@ class Database
 
     /**
      * Update user password into the database. Uses up the reset link and logs the user out everywhere
+     * The link arrived by email, so using it also confirms the address
      * @param string $pass
      * @param int $id
     */
     public function updateUserPassword(string $pass, int $id): int
     {
         $pdo_query = "UPDATE $this->users_table
-            SET password=:pass, reset_string=NULL, reset_expires_at=NULL, logged=NULL
+            SET password=:pass, reset_string=NULL, reset_expires_at=NULL, logged=NULL,
+                email_confirmed_at=COALESCE(email_confirmed_at, now()), confirm_string=NULL, confirm_expires_at=NULL
             WHERE id=:id";
         $pdo_request = $this->connection->prepare($pdo_query);
         $pdo_request->execute([':pass' => $pass, ':id' => $id]);
@@ -391,6 +396,49 @@ class Database
         $q_res = $pdo_request->rowCount();
 
         return $q_res;
+    }
+
+    /**
+     * Start an email confirmation: valid for 24 hours and stored as a hash, like a password reset
+     * @param string $confirm_string
+     * @param string $email
+    */
+    public function setUserConfirmString(string $confirm_string, string $email): int
+    {
+        $pdo_request = $this->connection->prepare("UPDATE $this->users_table
+            SET confirm_string=:confirm_string, confirm_expires_at=now() + INTERVAL 24 HOUR
+            WHERE email=:email AND email_confirmed_at IS NULL");
+        $pdo_request->execute([':confirm_string' => hash('sha256', $confirm_string), ':email' => $email]);
+
+        return $pdo_request->rowCount();
+    }
+
+    /**
+     * Select the user a confirmation link belongs to, while the link is still valid
+     * @param string $confirm_string
+     * @return array<mixed> array
+    */
+    public function selectUserConfirmString(string $confirm_string): array
+    {
+        $pdo_request = $this->connection->prepare("SELECT id, email FROM $this->users_table
+            WHERE confirm_string=:confirm_string AND confirm_expires_at > now()");
+        $pdo_request->execute([':confirm_string' => hash('sha256', $confirm_string)]);
+
+        return $pdo_request->fetch() ?: [];
+    }
+
+    /**
+     * The address belongs to the member. Uses up the confirmation link
+     * @param int $id
+    */
+    public function confirmUserEmail(int $id): int
+    {
+        $pdo_request = $this->connection->prepare("UPDATE $this->users_table
+            SET email_confirmed_at=now(), confirm_string=NULL, confirm_expires_at=NULL
+            WHERE id=:id");
+        $pdo_request->execute([':id' => $id]);
+
+        return $pdo_request->rowCount();
     }
 
       /**

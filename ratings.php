@@ -26,7 +26,7 @@ $voter_id = (int) $voter['id'];
 
 switch ($action) {
     case 'like':
-        if (!$db->selectUserById($liked_id)) {
+        if (empty($db->selectUserById($liked_id)['email_confirmed_at'])) {
             http_response_code(422);
             exit('Unknown user');
         }

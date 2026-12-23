@@ -5,6 +5,7 @@ require __DIR__ . '/config/bootstrap.php';
 use Classes\AttemptLimit;
 use Classes\Database;
 use Classes\Flash;
+use Classes\Mailer;
 use Classes\Validator;
 
 // New db object
@@ -41,6 +42,21 @@ if (!$rec_exist || !password_verify($password_login, $rec_exist['password'])) {
 }
 
 $limit->clear();
+
+// The password is right, but nobody has shown yet that the address is theirs: send a new link
+if (!$rec_exist['email_confirmed_at']) {
+    $confirm_limit = new AttemptLimit($db, 'confirm', $rec_exist['email']);
+
+    if ($confirm_limit->isReached()) {
+        Flash::set('too_many_attempts');
+    } else {
+        $confirm_limit->record();
+        $sent = Mailer::sendConfirmation($db, $rec_exist['email']);
+        Flash::set($sent ? 'email_unconfirmed' : 'confirm_mail_fail');
+    }
+    header('Location: index.php');
+    exit();
+}
 
 // New session id on login, so an id planted before login is useless afterwards
 session_regenerate_id(true);

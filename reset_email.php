@@ -5,9 +5,8 @@ require __DIR__ . '/config/bootstrap.php';
 use Classes\AttemptLimit;
 use Classes\Database;
 use Classes\Flash;
+use Classes\Mailer;
 use Classes\Validator;
-use PHPMailer\PHPMailer\PHPMailer;
-use PHPMailer\PHPMailer\Exception;
 
 // New db-object
 $db = new Database();
@@ -48,60 +47,13 @@ if (!$db->setUserResetString($reset_string, $email)) {
     exit();
 }
 
-$reset_link = rtrim($_ENV['APP_URL'] ?? '', '/') . '/reset_password.php?reset_password=' . $reset_string;
+$sent = Mailer::sendLink(
+    $email,
+    'Password reset',
+    'Open the link to set a new password. It works once, for one hour.',
+    'reset_password.php?reset_password=' . $reset_string
+);
 
-// Without mail settings in .env (local development) the link goes to the error log instead of an inbox
-if (empty($_ENV['MAIL_HOST'])) {
-    error_log('Password reset link for ' . $email . ': ' . $reset_link);
-    Flash::set('reset_password');
-    header('Location: index.php');
-    exit();
-}
-
-// Instantiation and passing `true` enables exceptions
-$mail = new PHPMailer(true);
-
-try {
-    //Server settings
-    $mail->isSMTP();
-    $mail->Host       = $_ENV['MAIL_HOST'];
-    $mail->Port       = (int) ($_ENV['MAIL_PORT'] ?? 587);
-    $mail->SMTPAuth   = !empty($_ENV['MAIL_USERNAME']);
-    $mail->Username   = $_ENV['MAIL_USERNAME'] ?? '';
-    $mail->Password   = $_ENV['MAIL_PASSWORD'] ?? '';
-    if (!empty($_ENV['MAIL_ENCRYPTION'])) {
-        $mail->SMTPSecure = $_ENV['MAIL_ENCRYPTION'];   // tls | ssl
-    } else {
-        $mail->SMTPAutoTLS = false;                      // plain local catcher, e.g. Mailpit
-    }
-
-    //Recipients
-    $mail->setFrom($_ENV['MAIL_FROM_ADDRESS'] ?? 'no-reply@example.test', $_ENV['APP_NAME'] ?? 'User Administration');
-    $mail->addAddress($email);
-
-    // Content
-    $mail->isHTML(true);
-    $mail->Subject = 'Reset your password';
-    $mail->Body =
-    '<html>
-        <head>
-            <title>Reset your password</title>
-        </head>
-        <body>
-            <p>Click the link to reset your password. It works once, for one hour:</p>
-            <a href="' . htmlspecialchars($reset_link, ENT_QUOTES) . '">Reset Password</a>
-        </body>
-    </html>';
-    $mail->AltBody = 'Open this link within one hour to reset your password: ' . $reset_link;
-
-    $mail->send();
-} catch (Exception $e) {
-    error_log('Reset mail could not be sent: ' . $mail->ErrorInfo);
-    Flash::set('mail_fail');
-    header('Location: index.php');
-    exit();
-}
-
-Flash::set('reset_password');
+Flash::set($sent ? 'reset_password' : 'mail_fail');
 header('Location: index.php');
 exit();

@@ -10,18 +10,18 @@ safety, tests against a real MySQL, and a README with demo accounts.
 
 ## Done
 
-- Iteration 8: README, screenshots, demo accounts for new databases.
 - `.git`, `.env` and `_mysql` stay out of the image (`.dockerignore`), `.htaccess` blocks
   hidden files and non-page folders, and `compose.yaml` passes the settings to the app.
 - The unused 2021 database dump is gone from `_mysql/`.
 - PHP 8.4 (supported until the end of 2028) and PHPStan 1.12.
 - **Manage members** is sorted by any column and split into pages of 10.
+- New members confirm their email before the first login, `_mysql/migrations/04_confirm_email.sql`.
 
-An existing database needs all three migrations, in order (`_mysql/migrations/README.md`).
+An existing database needs all four migrations, in order (`_mysql/migrations/README.md`).
 
 ## Next
 
-Email confirmation on registration, and new demo photos, one pull request each. Before a public deployment, do the first parked item and change the
+New demo photos. Before a public deployment, do the first parked item and change the
 demo passwords.
 
 ## Parked

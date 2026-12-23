@@ -65,7 +65,10 @@ $columns = ['name' => 'Member', 'email' => 'Email', 'votes-desc' => 'Votes', 'ro
                         </th>
                         <td data-label="Email"><?php echo $user['email']; ?></td>
                         <td data-label="Votes"><?php echo $user['likes']; ?></td>
-                        <td data-label="Role"><?php echo $user['is_admin'] ? 'Administrator' : 'Member'; ?></td>
+                        <td data-label="Role"><?php
+                            echo $user['is_admin'] ? 'Administrator' : 'Member';
+                            echo $user['email_confirmed_at'] ? '' : ', email not confirmed';
+                        ?></td>
                         <td><a href="admin_edit.php?id=<?php echo $user['id']; ?>">Edit<span class="sr-only"> <?php
                             echo $user['firstName'] . ' ' . $user['lastName'];
                         ?></span></a></td>
