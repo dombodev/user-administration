@@ -18,6 +18,7 @@ class Flash
         'mail_fail'            => ['error', 'The reset email could not be sent. Try again later.'],
         'invalid_reset_string' => ['error', 'That reset link no longer works. Request a new one.'],
         'unable_to_reset_pass' => ['error', 'The password could not be changed. Try again.'],
+        'password_invalid'     => ['error', 'Enter the same password twice, at least 6 characters.'],
         'reset_password'       => ['success', 'Check your email for a link to set a new password.'],
         'password_changed'     => ['success', 'Password changed. Log in with the new one.'],
         'profile_created'      => ['success', 'You are registered. Log in to cast your vote.'],

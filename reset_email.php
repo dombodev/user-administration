@@ -18,7 +18,7 @@ $user_exist = $email !== '' ? $db->selectUserFromDatabase($email) : [];
 
 if (!$user_exist) {
     Flash::set('mailNotFound');
-    header('Location: index.php');
+    header('Location: forgot_password.php');
     exit();
 }
 
@@ -32,13 +32,13 @@ if (!$db->setUserResetString($reset_string, $email)) {
     exit();
 }
 
-$reset_link = rtrim($_ENV['APP_URL'] ?? '', '/') . '/index.php?reset_password=' . $reset_string . '#contact-section';
+$reset_link = rtrim($_ENV['APP_URL'] ?? '', '/') . '/reset_password.php?reset_password=' . $reset_string;
 
 // Without mail settings in .env (local development) the link goes to the error log instead of an inbox
 if (empty($_ENV['MAIL_HOST'])) {
     error_log('Password reset link for ' . $email . ': ' . $reset_link);
     Flash::set('reset_password');
-    header('Location: index.php#home-section');
+    header('Location: index.php');
     exit();
 }
 
@@ -87,5 +87,5 @@ try {
 }
 
 Flash::set('reset_password');
-header('Location: index.php#home-section');
+header('Location: index.php');
 exit();

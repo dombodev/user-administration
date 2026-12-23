@@ -38,7 +38,7 @@ class Auth
         if (!$user) {
             self::endSession();
             Flash::set('restricted');
-            header('Location: index.php#home-section');
+            header('Location: index.php');
             exit();
         }
 

@@ -11,7 +11,7 @@ $required = ['firstName', 'lastName', 'email_reg', 'password_reg', 'repassword']
 foreach ($required as $field) {
     if (empty($_POST[$field]) || !is_string($_POST[$field])) {
         Flash::set('incorrect_data');
-        header('Location: index.php#contact-section');
+        header('Location: index.php#register');
         exit();
     }
 }
@@ -32,7 +32,7 @@ if (
     strlen($email_reg) > 40
 ) {
     Flash::set('incorrect_data');
-    header('Location: index.php#contact-section');
+    header('Location: index.php#register');
     exit();
 }
 
@@ -46,7 +46,7 @@ if (!$user->databaseExist()) {
 
 if ($user->userExist($email_reg)) {
     Flash::set('user_exist');
-    header('Location: index.php#contact-section');
+    header('Location: index.php#register');
     exit();
 }
 
