@@ -12,13 +12,14 @@ The app works end to end. The 2026 refresh (`plans/backlog.md`) is under way.
 - Broken register, profile edit, reset, vote and delete flows fixed.
 - Environment and tooling config cleaned up; `.env` is no longer tracked.
 - Iteration 0: check script, git hook, agent notes and backlog.
+- Iteration 1: shared layout, home page and user page redesigned.
 
 ## Next
 
-- **Step:** iteration 1, shared layout and home page.
+- **Step:** iteration 2, profile and edit pages.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Opus, medium effort.
-- **Opening line:** "Do iteration 1 of docs/plans/backlog.md."
+- **Opening line:** "Do iteration 2 of docs/plans/backlog.md."
 
 ## Owner's setup
 

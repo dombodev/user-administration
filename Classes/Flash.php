@@ -1,0 +1,44 @@
+<?php
+
+namespace Classes;
+
+/**
+ * One message that survives a redirect and is shown once
+ */
+class Flash
+{
+    private const MESSAGES = [
+        'restricted'           => ['error', 'Log in to open that page.'],
+        'error_incorrect_data' => ['error', 'Enter your email and password to log in.'],
+        'error_credentials'    => ['error', 'That email and password don\'t match. Check both and try again.'],
+        'incorrect_data'       => ['error', 'Some fields are missing or not valid. Check the form and try again.'],
+        'user_exist'           => ['error', 'That email is already registered. Log in instead.'],
+        'db_fail'              => ['error', 'That could not be saved. Try again in a moment.'],
+        'mailNotFound'         => ['error', 'No member uses that email. Check the spelling, or register.'],
+        'mail_fail'            => ['error', 'The reset email could not be sent. Try again later.'],
+        'invalid_reset_string' => ['error', 'That reset link no longer works. Request a new one.'],
+        'unable_to_reset_pass' => ['error', 'The password could not be changed. Try again.'],
+        'reset_password'       => ['success', 'Check your email for a link to set a new password.'],
+        'password_changed'     => ['success', 'Password changed. Log in with the new one.'],
+        'profile_created'      => ['success', 'You are registered. Log in to cast your vote.'],
+        'profile_deleted'      => ['success', 'Your profile is deleted.'],
+        'logout'               => ['success', 'You are logged out.'],
+    ];
+
+    public static function set(string $code): void
+    {
+        $_SESSION['flash'] = $code;
+    }
+
+    /**
+     * The waiting message, removed as it is read
+     * @return array{type: string, text: string}|null
+     */
+    public static function pull(): ?array
+    {
+        $message = self::MESSAGES[$_SESSION['flash'] ?? ''] ?? null;
+        unset($_SESSION['flash']);
+
+        return $message ? ['type' => $message[0], 'text' => $message[1]] : null;
+    }
+}

@@ -12,7 +12,7 @@ $db = new Database();
 // Compare the session vs DB record
 $user_exist_db = Auth::requireLogin($db);
 $csrf_token = Auth::csrfToken();
-$profile_image = Avatar::url($user_exist_db['image']);
+$profile_image = Avatar::url($user_exist_db['image']) ?? '/public/images/users/default.png';
 $delete_failed = ($_GET['url_action'] ?? '') === 'unableToDelete';
 ?>
 

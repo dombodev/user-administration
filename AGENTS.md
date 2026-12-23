@@ -31,9 +31,11 @@ hand-written code is the point.
    loads `config/bootstrap.php`, uses `Classes\Database`, and includes views from
    `resources/views/`.
 2. Forms post to their own script (`register.php`, `logged.php`, `upload.php`, …),
-   which redirects back with a message.
+   which sets a `Classes\Flash` message and redirects.
 3. Voting is the one AJAX flow: `public/js/index.js` posts to `ratings.php`.
-4. `Classes\Auth` holds the login check and the CSRF token.
+4. `public/css/app.css` is the only stylesheet written here; Bootstrap 4 supplies the
+   grid and reset. Bootstrap's JavaScript is not loaded.
+5. `Classes\Auth` holds the login check and the CSRF token.
 
 ## Requirements
 

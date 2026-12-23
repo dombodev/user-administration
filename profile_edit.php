@@ -12,7 +12,7 @@ $db = new Database();
 // Compare the session vs DB record
 $user_exist = Auth::requireLogin($db);
 $csrf_token = Auth::csrfToken();
-$profile_image = Avatar::url($user_exist['image']);
+$profile_image = Avatar::url($user_exist['image']) ?? '/public/images/users/default.png';
 
 // Only these known codes ever reach the page; anything else in ?msg= is ignored
 $upload_messages = [

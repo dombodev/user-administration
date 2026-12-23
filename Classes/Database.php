@@ -80,7 +80,13 @@ class Database
     */
     public function selectUserByName(string $name): array
     {
-        $sql = "SELECT firstName, lastName, image FROM $this->users_table WHERE firstName=:name";
+        $sql = "SELECT id, firstName, lastName, image, created_at,
+                (
+                    SELECT COUNT(*)
+                    FROM $this->counter_table
+                    WHERE $this->users_table.firstName = $this->counter_table.user_liked
+                ) AS likes
+                FROM $this->users_table WHERE firstName=:name";
         $result_sql = $this->connection->prepare($sql);
         $result_sql->execute([':name' => $name]);
 
@@ -97,7 +103,8 @@ class Database
     {
         // Joined result from the 2 db-tables
         if ($topUser === true) {
-            $sql = "SELECT $this->users_table.firstName, $this->users_table.image, $this->counter_table.user_id,
+            $sql = "SELECT $this->users_table.id, $this->users_table.firstName, $this->users_table.lastName,
+                $this->users_table.image, $this->counter_table.user_id,
 				(
                     SELECT COUNT(*)
                     FROM $this->counter_table
@@ -106,7 +113,7 @@ class Database
 				FROM $this->users_table
 				LEFT JOIN $this->counter_table
 				ON $this->users_table.id = $this->counter_table.user_id
-				ORDER BY likes DESC
+				ORDER BY likes DESC, $this->users_table.id
 				LIMIT 1";
 
             $result_sql = $this->connection->query($sql, \PDO::FETCH_ASSOC);
@@ -118,7 +125,8 @@ class Database
 
             return $users;
         } else {
-            $sql = "SELECT $this->users_table.firstName, $this->users_table.image, $this->counter_table.user_id,
+            $sql = "SELECT $this->users_table.id, $this->users_table.firstName, $this->users_table.lastName,
+                $this->users_table.image, $this->counter_table.user_id,
 				(
                     SELECT COUNT(*)
                     FROM $this->counter_table
