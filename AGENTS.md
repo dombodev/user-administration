@@ -35,7 +35,8 @@ hand-written code is the point.
 3. Voting is the one AJAX flow: `public/js/index.js` posts to `ratings.php`.
 4. `public/css/app.css` is the only stylesheet written here; Bootstrap 4 supplies the
    grid and reset. Bootstrap's JavaScript is not loaded.
-5. `Classes\Auth` holds the login check and the CSRF token.
+5. `Classes\Auth` holds the login and administrator checks and the CSRF token. The admin
+   pages are `admin.php`, `admin_edit.php` and `admin_delete.php`.
 
 ## Requirements
 

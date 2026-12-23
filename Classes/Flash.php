@@ -30,6 +30,10 @@ class Flash
         'img_type_err'         => ['error', 'That file is not a JPG, PNG or GIF picture.'],
         'img_fail'             => ['error', 'The picture could not be saved. Try a smaller one.'],
         'img_success'          => ['success', 'Picture updated.'],
+        'admin_only'           => ['error', 'Only administrators can open that page.'],
+        'member_saved'         => ['success', 'Member saved.'],
+        'member_deleted'       => ['success', 'Member deleted.'],
+        'member_missing'       => ['error', 'That member could not be found.'],
         'logout'               => ['success', 'You are logged out.'],
     ];
 

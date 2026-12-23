@@ -9,6 +9,9 @@
             <ul class="navbar-nav ml-auto">
                 <li><a href="index.php#members">Members</a></li>
                 <?php if ($current_user) { ?>
+                    <?php if ($current_user['is_admin']) { ?>
+                        <li><a href="admin.php">Manage members</a></li>
+                    <?php } ?>
                     <li><a href="profile.php">Your profile</a></li>
                     <li><a href="logout.php">Log out</a></li>
                 <?php } else { ?>

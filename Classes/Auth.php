@@ -46,6 +46,23 @@ class Auth
     }
 
     /**
+     * Same as requireLogin(), but members who are not administrators are sent home, still logged in.
+     * @return array<mixed>
+     */
+    public static function requireAdmin(Database $db): array
+    {
+        $user = self::requireLogin($db);
+
+        if (!$user['is_admin']) {
+            Flash::set('admin_only');
+            header('Location: index.php');
+            exit();
+        }
+
+        return $user;
+    }
+
+    /**
      * Log out: drop everything in the session, keep an empty one for the next message
      */
     public static function endSession(): void
