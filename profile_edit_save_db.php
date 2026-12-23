@@ -32,7 +32,7 @@ $ajax_lastName = Validator::trim((string) ($_POST['lastName'] ?? ''));
 
 if (
     $ajax_firstName === '' || $ajax_lastName === '' ||
-    strlen($ajax_firstName) > 40 || strlen($ajax_lastName) > 40
+    mb_strlen($ajax_firstName) > 40 || mb_strlen($ajax_lastName) > 40
 ) {
     if (!$is_ajax) {
         Flash::set('name_invalid');

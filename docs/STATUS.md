@@ -16,13 +16,15 @@ The app works end to end. The 2026 refresh (`plans/backlog.md`) is under way.
 - Iteration 2: profile and edit pages redesigned; names with an apostrophe survive an edit.
 - Iteration 3: password pages redesigned; unused template files removed, photos compressed
   (`public/` went from 39 MB to about 1.5 MB).
+- Iteration 4: votes point to a member, not a first name; names in any alphabet. An
+  existing database needs `_mysql/migrations/01_votes_by_member.sql`.
 
 ## Next
 
-- **Step:** iteration 4, votes by user id.
+- **Step:** iteration 5, account safety.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Opus, medium effort.
-- **Opening line:** "Do iteration 4 of docs/plans/backlog.md."
+- **Opening line:** "Do iteration 5 of docs/plans/backlog.md."
 
 ## Owner's setup
 

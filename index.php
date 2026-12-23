@@ -13,7 +13,7 @@ $all_users = $db->selectUsersAll();
 $top_user = $db->selectUsersAll($topUser = true);
 
 $current_user = Auth::user($db);
-$voted_for = $current_user ? ($db->checkUserReaction((int) $current_user['id'])['user_liked'] ?? '') : '';
+$voted_for = $current_user ? $db->checkUserReaction((int) $current_user['id']) : [];
 
 $page_title = 'Members';
 

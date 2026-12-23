@@ -7,8 +7,10 @@
             <dd><?php echo $current_user['email']; ?></dd>
             <dt>Your vote</dt>
             <dd>
-                <?php if ($voted_for !== '') { ?>
-                    <?php echo $voted_for; ?>
+                <?php if ($voted_for) { ?>
+                    <a href="user.php?id=<?php echo $voted_for['id']; ?>"><?php
+                        echo $voted_for['firstName'] . ' ' . $voted_for['lastName'];
+                    ?></a>
                 <?php } else { ?>
                     Not cast yet. <a href="index.php#members">Pick a member</a>
                 <?php } ?>

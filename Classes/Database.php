@@ -28,7 +28,7 @@ class Database
         $this->port = $_ENV['DB_PORT'];
 
         $this->dsn = $this->driver . ':dbname=' . $this->database_name .
-            ';host=' . $this->host . ';port=' . $this->port . ';charset=utf8';
+            ';host=' . $this->host . ';port=' . $this->port . ';charset=utf8mb4';
 
         $this->pdo_options = [
             \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
@@ -72,21 +72,21 @@ class Database
     }
 
     /**
-     * Select user from the database, using firstName as parameter. Returns user as AssocArray
-     * @param string $name
+     * Select user from the database, using the id as parameter. Returns user as AssocArray
+     * @param int $id
      * @return array<mixed> array
     */
-    public function selectUserByName(string $name): array
+    public function selectUserById(int $id): array
     {
         $sql = "SELECT id, firstName, lastName, image, created_at,
                 (
                     SELECT COUNT(*)
                     FROM $this->counter_table
-                    WHERE $this->users_table.firstName = $this->counter_table.user_liked
+                    WHERE $this->users_table.id = $this->counter_table.liked_user_id
                 ) AS likes
-                FROM $this->users_table WHERE firstName=:name";
+                FROM $this->users_table WHERE id=:id";
         $result_sql = $this->connection->prepare($sql);
-        $result_sql->execute([':name' => $name]);
+        $result_sql->execute([':id' => $id]);
 
         return $result_sql->fetch(\PDO::FETCH_ASSOC) ?: [];
     }
@@ -106,7 +106,7 @@ class Database
 				(
                     SELECT COUNT(*)
                     FROM $this->counter_table
-                    WHERE $this->users_table.firstName = $this->counter_table.user_liked
+                    WHERE $this->users_table.id = $this->counter_table.liked_user_id
                 ) AS likes
 				FROM $this->users_table
 				LEFT JOIN $this->counter_table
@@ -128,14 +128,13 @@ class Database
 				(
                     SELECT COUNT(*)
                     FROM $this->counter_table
-                    WHERE $this->users_table.firstName = $this->counter_table.user_liked
+                    WHERE $this->users_table.id = $this->counter_table.liked_user_id
                 ) AS likes
 				FROM $this->users_table
 				LEFT JOIN $this->counter_table
-				ON $this->users_table.id = $this->counter_table.user_id";
+				ON $this->users_table.id = $this->counter_table.user_id
+				ORDER BY $this->users_table.id";
 
-            // Return the count of the users
-            // $sql = "SELECT user_liked, COUNT(*) FROM $this->counter_table GROUP BY user_liked";
             $result_sql = $this->connection->query($sql, \PDO::FETCH_ASSOC);
 
             $users = [];
@@ -225,31 +224,13 @@ class Database
     }
 
     /**
-     * Delete the user, together with the vote that user has cast
+     * Delete the user. The votes that user cast and received go with it (ON DELETE CASCADE)
      * @param string $email
     */
     public function deleteUserDatabase(string $email): int
     {
-        // The vote row references users.id (ON DELETE RESTRICT), so it has to go first
-        $this->connection->beginTransaction();
-
-        try {
-            $votes = $this->connection->prepare(
-                "DELETE FROM $this->counter_table
-                WHERE user_id = (SELECT id FROM $this->users_table WHERE email=:email_p)"
-            );
-            $votes->execute([':email_p' => $email]);
-
-            $pdo_request = $this->connection->prepare("DELETE FROM $this->users_table WHERE email=:email_p");
-            $pdo_request->execute([':email_p' => $email]);
-
-            $this->connection->commit();
-        } catch (\PDOException $e) {
-            $this->connection->rollBack();
-            error_log('Unable to delete user: ' . $e->getMessage());
-
-            return 0;
-        }
+        $pdo_request = $this->connection->prepare("DELETE FROM $this->users_table WHERE email=:email_p");
+        $pdo_request->execute([':email_p' => $email]);
 
         return $pdo_request->rowCount();
     }
@@ -344,61 +325,52 @@ class Database
         return $q_res;
     }
 
-      /**
-     * Save the liked user name data into the database
-     * @param string $user_liked
-     * @param int $visitor_id
-    */
-    public function likeUser(string $user_liked, int $visitor_id): int
-    {
-        $user_reacted = "SELECT * FROM $this->counter_table WHERE user_id=:visitor_id";
-        $user_reacted_q = $this->connection->prepare($user_reacted);
-        $user_reacted_q->execute([':visitor_id' => $visitor_id]);
-
-        if ($user_reacted_q->rowCount() == 0) {
-            $pdo_query_ins = "INSERT INTO $this->counter_table (user_liked, user_id, created_at)
-            VALUES(:user_liked, :visitor_id, now())";
-            $pdo_request_ins = $this->connection->prepare($pdo_query_ins);
-            $pdo_request_ins->execute([':user_liked' => $user_liked, ':visitor_id' => $visitor_id]);
-
-            return $pdo_request_ins->rowCount();
-        } else {
-            $pdo_query_upd = "UPDATE $this->counter_table SET user_liked=:user_liked, created_at=now()
-            WHERE user_id=:visitor_id";
-            $pdo_request_upd = $this->connection->prepare($pdo_query_upd);
-            $pdo_request_upd->execute([
-                ':user_liked' => $user_liked,
-                ':visitor_id' => $visitor_id
-            ]);
-
-            return $pdo_request_upd->rowCount();
-        }
-    }
-
     /**
-     * Save the liked user name data into the database
-     * @param string $user_liked
+     * Give the visitor's one vote to a user, or move it there from someone else
+     * @param int $liked_user_id
      * @param int $visitor_id
     */
-    public function unLikeUser(string $user_liked, int $visitor_id): int
+    public function likeUser(int $liked_user_id, int $visitor_id): int
     {
-        $pdo_query = "DELETE FROM $this->counter_table WHERE user_liked=:user_liked AND user_id=:visitor_id ";
+        // user_id is unique, so a second vote updates the first one instead of adding a row
+        $pdo_query = "INSERT INTO $this->counter_table (liked_user_id, user_id, created_at)
+            VALUES(:liked_user_id, :visitor_id, now())
+            ON DUPLICATE KEY UPDATE liked_user_id=:moved_to, created_at=now()";
         $pdo_request = $this->connection->prepare($pdo_query);
-        $pdo_request->execute(['user_liked' => $user_liked, 'visitor_id' => $visitor_id]);
+        $pdo_request->execute([
+            ':liked_user_id' => $liked_user_id,
+            ':visitor_id' => $visitor_id,
+            ':moved_to' => $liked_user_id
+        ]);
 
-        $q_res = $pdo_request->rowCount();
-
-        return $q_res;
+        return $pdo_request->rowCount();
     }
 
     /**
-     * Check the user reaction for likes
+     * Take the visitor's vote back
+     * @param int $liked_user_id
+     * @param int $visitor_id
+    */
+    public function unLikeUser(int $liked_user_id, int $visitor_id): int
+    {
+        $pdo_query = "DELETE FROM $this->counter_table WHERE liked_user_id=:liked_user_id AND user_id=:visitor_id";
+        $pdo_request = $this->connection->prepare($pdo_query);
+        $pdo_request->execute([':liked_user_id' => $liked_user_id, ':visitor_id' => $visitor_id]);
+
+        return $pdo_request->rowCount();
+    }
+
+    /**
+     * The user the visitor voted for (id and names), or an empty array
      * @param int $logged_user_id
      * @return array<mixed> array
      */
     public function checkUserReaction(int $logged_user_id): array
     {
-        $pdo_query = "SELECT user_liked FROM $this->counter_table WHERE user_id=:logged_user_id ";
+        $pdo_query = "SELECT $this->users_table.id, $this->users_table.firstName, $this->users_table.lastName
+            FROM $this->counter_table
+            JOIN $this->users_table ON $this->users_table.id = $this->counter_table.liked_user_id
+            WHERE $this->counter_table.user_id=:logged_user_id";
         $pdo_request = $this->connection->prepare($pdo_query);
         $pdo_request->execute([':logged_user_id' => $logged_user_id ]);
 

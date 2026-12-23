@@ -10,8 +10,8 @@ $leader = $top_user[0] ?? null;
             <?php if ($current_user) { ?>
                 <h1>Hello, <?php echo $current_user['firstName']; ?>.</h1>
                 <p>
-                    <?php if ($voted_for !== '') { ?>
-                        Your vote is with <?php echo $voted_for; ?>. Vote for someone else to move it.
+                    <?php if ($voted_for) { ?>
+                        Your vote is with <?php echo $voted_for['firstName']; ?>. Vote for someone else to move it.
                     <?php } else { ?>
                         You haven't voted yet. Pick one member below.
                     <?php } ?>
@@ -25,17 +25,13 @@ $leader = $top_user[0] ?? null;
         </div>
 
         <?php if ($leader) { ?>
-            <figure class="leader">
+            <figure class="leader" id="leader">
                 <?php echo Avatar::html($leader); ?>
                 <figcaption>
                     <span class="leader-name"><?php echo $leader['firstName'] . ' ' . $leader['lastName']; ?></span>
-                    <?php if ($leader['likes'] > 0) { ?>
-                        <span class="tally" data-votes="<?php echo $leader['likes']; ?>" aria-hidden="true"></span>
-                        <span>leads with <?php echo $leader['likes'] . ($leader['likes'] == 1 ? ' vote' : ' votes'); ?>
-                        </span>
-                    <?php } else { ?>
-                        <span>is waiting for the first vote</span>
-                    <?php } ?>
+                    <span class="tally" data-votes="<?php echo $leader['likes']; ?>" aria-hidden="true"></span>
+                    <span class="leader-text"><?php echo $leader['likes'] == 0 ? 'is waiting for the first vote' :
+                        'leads with ' . $leader['likes'] . ($leader['likes'] == 1 ? ' vote' : ' votes'); ?></span>
                 </figcaption>
             </figure>
         <?php } ?>
@@ -54,8 +50,7 @@ $leader = $top_user[0] ?? null;
         <ul class="members">
             <?php foreach ($all_users as $user) { ?>
                 <li class="member">
-                    <a class="member-link" href="course-single.php?character=<?php
-                        echo urlencode(html_entity_decode($user['firstName'], ENT_QUOTES)); ?>">
+                    <a class="member-link" href="user.php?id=<?php echo $user['id']; ?>">
                         <?php echo Avatar::html($user); ?>
                         <span class="member-name"><?php echo $user['firstName'] . ' ' . $user['lastName']; ?></span>
                     </a>

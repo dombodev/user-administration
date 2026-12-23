@@ -157,6 +157,29 @@ $(document).ready(function () {
         button.attr('aria-pressed', pressed ? 'true' : 'false').text(pressed ? 'Your vote' : 'Vote');
     }
 
+// Keep the leader at the top of the home page right without a reload (ties go to the older member)
+    function refreshLeader()
+    {
+        var leader = null;
+
+        if (!$('#leader').length) {
+            return;
+        }
+        $('.members .member').each(function () {
+            if (leader === null || getVotes($(this)) > getVotes(leader)) {
+                leader = $(this);
+            }
+        });
+
+        var votes = getVotes(leader);
+        $('#leader .portrait').replaceWith(leader.find('.portrait').clone());
+        $('#leader .leader-name').text(leader.find('.member-name').text());
+        $('#leader .leader-text').text(
+            votes === 0 ? 'is waiting for the first vote' : 'leads with ' + votes + (votes === 1 ? ' vote' : ' votes')
+        );
+        drawTally($('#leader .tally'), votes, false);
+    }
+
 // Like/Dislike functionality
     $('.liker').on('click', function () {
         if (!isLogged) {
@@ -174,7 +197,7 @@ $(document).ready(function () {
             method: 'POST',
             url: 'ratings.php',
             data: {
-                name: name,
+                user_id: clickedBtn.data('user'),
                 action: action,
                 csrf_token: csrfToken
             },
@@ -196,6 +219,7 @@ $(document).ready(function () {
                 } else {
                     showNotice('The vote was not saved. Reload the page and try again.', 'error');
                 }
+                refreshLeader();
             },
             error: function (xhr) {
                 showNotice(
