@@ -39,11 +39,6 @@ if (
 // Instance of the class User
 $user = new User($firstName, $lastName, $email_reg, $password_reg);
 
-// Create the DB table if not exist
-if (!$user->databaseExist()) {
-    $user->createDatabase();
-}
-
 if ($user->userExist($email_reg)) {
     Flash::set('user_exist');
     header('Location: index.php#register');
@@ -51,7 +46,17 @@ if ($user->userExist($email_reg)) {
 }
 
 // Save the new user
-$user_created = $user->userCreate($firstName, $lastName, $email_reg, $password_reg);
+try {
+    $user_created = $user->userCreate($firstName, $lastName, $email_reg, $password_reg);
+} catch (PDOException $e) {
+    // 23000: the same email was registered between the check above and this insert
+    if ($e->getCode() !== '23000') {
+        throw $e;
+    }
+    Flash::set('user_exist');
+    header('Location: index.php#register');
+    exit();
+}
 
 Flash::set($user_created ? 'profile_created' : 'db_fail');
 header('Location: index.php');

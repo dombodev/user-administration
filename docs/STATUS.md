@@ -18,13 +18,16 @@ The app works end to end. The 2026 refresh (`plans/backlog.md`) is under way.
   (`public/` went from 39 MB to about 1.5 MB).
 - Iteration 4: votes point to a member, not a first name; names in any alphabet. An
   existing database needs `_mysql/migrations/01_votes_by_member.sql`.
+- Iteration 5: one account per email, reset links expire after an hour, five login or
+  reset attempts per 15 minutes, PHPMailer 7. An existing database needs
+  `_mysql/migrations/02_account_safety.sql`.
 
 ## Next
 
-- **Step:** iteration 5, account safety.
+- **Step:** iteration 6, uploads and tests.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Opus, medium effort.
-- **Opening line:** "Do iteration 5 of docs/plans/backlog.md."
+- **Opening line:** "Do iteration 6 of docs/plans/backlog.md."
 
 ## Owner's setup
 

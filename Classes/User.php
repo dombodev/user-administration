@@ -56,24 +56,6 @@ class User extends Database
     }
 
     /**
-     * Check if database exist
-     * @return int
-     */
-    public function databaseExist(): int
-    {
-        return $this->dataTableExist();
-    }
-
-    /**
-     * Summary of createDatabase
-     * @return void
-     */
-    public function createDatabase(): void
-    {
-        $this->createDatabaseTable();
-    }
-
-    /**
      * Set user name
      * @param string $name
      * @param string $email
