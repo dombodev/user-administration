@@ -3,6 +3,7 @@
 require __DIR__ . '/config/bootstrap.php';
 
 use Classes\Database;
+use Classes\Flash;
 use Classes\Validator;
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
@@ -16,7 +17,8 @@ $email = Validator::trim((string) ($_POST['email'] ?? ''));
 $user_exist = $email !== '' ? $db->selectUserFromDatabase($email) : [];
 
 if (!$user_exist) {
-    header("Location: index.php?url_action=mailNotFound");
+    Flash::set('mailNotFound');
+    header('Location: index.php');
     exit();
 }
 
@@ -25,7 +27,8 @@ $reset_string = bin2hex(random_bytes(24));
 
 //  Update the user reset_string in the DB
 if (!$db->setUserResetString($reset_string, $email)) {
-    header("Location: index.php?url_action=db_fail");
+    Flash::set('db_fail');
+    header('Location: index.php');
     exit();
 }
 
@@ -34,7 +37,8 @@ $reset_link = rtrim($_ENV['APP_URL'] ?? '', '/') . '/index.php?reset_password=' 
 // Without mail settings in .env (local development) the link goes to the error log instead of an inbox
 if (empty($_ENV['MAIL_HOST'])) {
     error_log('Password reset link for ' . $email . ': ' . $reset_link);
-    header("Location: index.php?url_action=reset_password#home-section");
+    Flash::set('reset_password');
+    header('Location: index.php#home-section');
     exit();
 }
 
@@ -77,9 +81,11 @@ try {
     $mail->send();
 } catch (Exception $e) {
     error_log('Reset mail could not be sent: ' . $mail->ErrorInfo);
-    header("Location: index.php?url_action=mail_fail");
+    Flash::set('mail_fail');
+    header('Location: index.php');
     exit();
 }
 
-header("Location: index.php?url_action=reset_password#home-section");
+Flash::set('reset_password');
+header('Location: index.php#home-section');
 exit();

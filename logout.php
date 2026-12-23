@@ -1,8 +1,11 @@
 <?php
 
-session_start();
-session_unset();
-session_destroy();
-$message = 'logout';
-header("Location: index.php?url_action=" . $message);
+require __DIR__ . '/config/bootstrap.php';
+
+use Classes\Auth;
+use Classes\Flash;
+
+Auth::endSession();
+Flash::set('logout');
+header('Location: index.php');
 exit();

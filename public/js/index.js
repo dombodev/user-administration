@@ -1,204 +1,174 @@
 $(document).ready(function () {
-// var helpMsg = '<?php echo isset($help_msg) ? $help_msg : ''; ?>';  // get the $_GET url-param
-// console.log(sessionStorage);
-//add the text to the empty input-field for the error message
-    if (typeof helpMsg !== 'undefined') {
-        switch (helpMsg) {
-            case 'There is a registration with that email':
-                $('#register_info').text(helpMsg);
-            break;
 
-            case 'Message sent':
-                $('#message_info').text(helpMsg);
-            break;
-
-            case 'Successfully logged out':
-                $('#pass_reset').css('display', 'block');
-                $('#pass_reset').text(helpMsg);
-                sessionStorage.clear();
-            break;
-
-            case 'password_changed':
-                $('#pass_reset').css('display', 'block');
-            break;
-
-            default:
-                $('#login_info').text(helpMsg);
-            break;
-        }
+// Menu on phones: a link in it closes it again, since most links stay on the same page
+    function toggleMenu(open)
+    {
+        $('#site_menu').toggleClass('show', open);
+        $('#menu_toggle').attr('aria-expanded', open ? 'true' : 'false');
     }
 
-// var email_login_session = (sessionStorage.getItem('email_login') != 'undefined') ?
-//     sessionStorage.getItem('email_login') :
-//     '';
-// var firstName_session = (sessionStorage.getItem('firstName') != 'undefined') ?
-//     sessionStorage.getItem('firstName') :
-//     '';
-// var lastName_session = (sessionStorage.getItem('lastName') != 'undefined') ?
-//     sessionStorage.getItem('lastName') :
-//     '';
-// var email_session = (sessionStorage.getItem('email_reg') != 'undefined') ?
-//     sessionStorage.getItem('email_reg') :
-// '';
-
-//Retype the 2-forms-fields with the sessionStorage
-    // These globals are printed by index.php only; other pages load this file too
-    if (typeof email_login_session !== 'undefined') {
-        $('#email_login').val(email_login_session);
-        $('#firstName').val(firstName_session);
-        $('#lastName').val(lastName_session);
-        $('#email_reg').val(email_session);
-    }
-
-//save the send-email-field-data for the session on input-change
-    $('#email_login, #firstName, #lastName, #subject, #email_reg, #textarea').on('change', function () {
-        sessionStorage.setItem('email_login', $('#email_login').val());
-        sessionStorage.setItem('firstName', $('#firstName').val());
-        sessionStorage.setItem('lastName', $('#lastName').val());
-        sessionStorage.setItem('email_reg', $('#email_reg').val());
+    $('#menu_toggle').on('click', function () {
+        toggleMenu(!$('#site_menu').hasClass('show'));
+    });
+    $('#site_menu').on('click', 'a', function () {
+        toggleMenu(false);
     });
 
-// Function for comparing pass/repass, set msg, set reg_check for form to enable
+// Message at the bottom of the screen: printed by header.php after a redirect, or set here after a vote
+    function showNotice(text, type)
+    {
+        $('#notice').removeClass('notice-error notice-success').addClass('notice-' + type).prop('hidden', false);
+        $('#notice_text').text(text);
+    }
+
+    $('#notice_close').on('click', function () {
+        $('#notice').prop('hidden', true);
+    });
+
+// Refill the sign-in and register forms after a failed attempt (passwords are never stored)
+    var remembered = ['email_login', 'firstName', 'lastName', 'email_reg'];
+
+    if (isLogged) {
+        sessionStorage.clear();
+    }
+
+    $.each(remembered, function (i, id) {
+        var field = $('#' + id);
+
+        if (field.length && sessionStorage.getItem(id)) {
+            field.val(sessionStorage.getItem(id));
+        }
+        field.on('change', function () {
+            sessionStorage.setItem(id, field.val());
+        });
+    });
+
+// Function for comparing pass/repass, set msg, returns true when the form can be sent
     function passwordCompare(pass, repass)
     {
-        var pass_check = false;
+        var error = '';
 
-        if (pass == repass) {
-            if (pass.length < 6) {
-                $('#message').html('Password must be at least 6 characters').css('color', 'red');
-                pass_check = false;
-            } else {
-                $('#message').html('').css('color', '');
-                pass_check = true;
-            }
-        } else {
-            pass_check = false;
-            $('#message').html('Passwords don\'t match').css('color', 'red');
+        if (pass.length < 6) {
+            error = 'The password needs at least 6 characters.';
+        } else if (pass !== repass) {
+            error = 'The two passwords don\'t match.';
         }
 
-        return pass_check;
+        $('#message').text(error || 'The passwords match.').toggleClass('is-error', error !== '');
+
+        return error === '';
     }
 
-// Register Form
-    var register_pass_check = false;
-    $('#password_reg, #repassword').on('keyup', function () {
-        var check = passwordCompare($('#password_reg').val(), $('#repassword').val());
-
-        register_pass_check = check;
-    });
-    $('#formRegister').submit(function (event) {
+// Register form and reset password form follow the same rules
+    $.each({
+        '#formRegister': ['#password_reg', '#repassword'],
+        '#formReset': ['#resetpassword', '#reresetpassword']
+    }, function (form, fields) {
+        // Judge the repeated password only once it has been typed
+        $(fields.join(',')).on('keyup', function () {
+            if ($(fields[1]).val() !== '') {
+                passwordCompare($(fields[0]).val(), $(fields[1]).val());
+            }
+        });
         // Check again on submit: autofill and paste never fire keyup
-        register_pass_check = passwordCompare($('#password_reg').val(), $('#repassword').val());
-        if (register_pass_check === false) {
-            event.preventDefault();
+        $(form).on('submit', function (event) {
+            if (!passwordCompare($(fields[0]).val(), $(fields[1]).val())) {
+                event.preventDefault();
+            }
+        });
+    });
+
+// Votes as tally marks: four strokes, then a fifth across them. The number next to them has the full count.
+    function drawTally(element, votes, isNew)
+    {
+        var shown = Math.min(votes, 15);
+        var strokes = '';
+        var x = 0;
+
+        for (var i = 1; i <= shown; i++) {
+            var newest = (isNew && i === shown) ? ' class="is-new"' : '';
+
+            if (i % 5 === 0) {
+                strokes += '<path' + newest + ' d="M' + (x - 33) + ' 21 L' + (x - 3) + ' 7"/>';
+                x += 6;
+            } else {
+                // A slight lean that changes per stroke, so the marks look drawn by hand
+                var lean = [1.5, -0.5, 1, 0][i % 4];
+                strokes += '<path' + newest + ' d="M' + (x + 3 + lean) + ' 3 L' + (x + 3) + ' 25"/>';
+                x += 8;
+            }
         }
+
+        $(element).html(shown ? '<svg viewBox="0 0 ' + (x + 2) + ' 28">' + strokes + '</svg>' : '');
+    }
+
+    $('.tally').each(function () {
+        drawTally(this, parseInt($(this).data('votes'), 10), false);
     });
 
-// Reset pass form
-    var reset_pass_check = false;
-    $('#resetpassword, #reresetpassword').on('keyup', function () {
-        var check = passwordCompare($('#resetpassword').val(), $('#reresetpassword').val());
-        reset_pass_check = check;
-    });
-    $('#formReset').submit(function (event) {
-        reset_pass_check = passwordCompare($('#resetpassword').val(), $('#reresetpassword').val());
-        if (reset_pass_check == false) {
-            event.preventDefault();
-        }
-    });
+    function setVotes(member, votes, isNew)
+    {
+        member.find('.num_likes').text(votes);
+        member.find('.votes-word').text(votes === 1 ? 'vote' : 'votes');
+        drawTally(member.find('.tally'), votes, isNew);
+    }
 
+    function getVotes(member)
+    {
+        return parseInt(member.find('.num_likes').text(), 10);
+    }
 
-// Sesssion user data
-// var logged = '<?php //echo ( isset($logged_user) ? json_encode($logged_user) : ''); ?>';
-
-    // `logged` is printed by index.php as an array: empty for visitors, one row for a logged user
-    var logged_arr = (typeof logged !== 'undefined' && Array.isArray(logged)) ? logged : [];
-
-
-    //TODO:  Detect logged user has already liked someone, and highlight the thumb/counter
-    // if (logged_arr && logged_arr.length !== 0) {
-    //     var user_id = logged_arr[0].id;
-
-    //     // Extract the liked data from the DB
-    //     $.ajax({
-    //         method: "POST",
-    //         url: "ratings.php" ,
-    //         data:{
-    //             logged_user_id: user_id
-    //         },
-    //         success: function (response) {
-    //             var name_liked = response; // the name returned from the db query
-
-    //             if (name_liked) {
-    //                 // set the active class for the db-liked name
-    //                 $("span:contains('" + name_liked + "')").parent().parent().next().find('.liker').addClass('fa-active');
-    //             }
-    //         }
-    //     });
-    // }
+    function setPressed(button, pressed)
+    {
+        button.attr('aria-pressed', pressed ? 'true' : 'false').text(pressed ? 'Your vote' : 'Vote');
+    }
 
 // Like/Dislike functionality
-    $(".container").on('click', '.liker', function () {
-        // console.log(logged_arr[0].email);
-        if (logged_arr.length == 0) {
-        // alert('Only registered users allowed to vote');
-            bootbox.alert({
-                message: "Only registered users are allowed to vote!",
-                size: 'small',
-                className: 'rubberBand animated'
-            });
+    $('.liker').on('click', function () {
+        if (!isLogged) {
+            showNotice('Log in or register to vote.', 'error');
             return;
         }
 
         var clickedBtn = $(this);
-        var currentClickedName = clickedBtn.closest(".owl-item").find("#user_name").text();
-        var currentClickedLikes = parseInt(clickedBtn.next().find('#num_likes').text());
-
-        var action = clickedBtn.hasClass('fa-active') ? 'dislike' : 'like';
+        var member = clickedBtn.closest('.member');
+        var name = clickedBtn.data('name');
+        var action = clickedBtn.attr('aria-pressed') === 'true' ? 'dislike' : 'like';
 
         // AJAX request, to save the data
         $.ajax({
-            method: "POST",
-            url: "ratings.php",
-            data:{
-                name: $.trim(currentClickedName),
+            method: 'POST',
+            url: 'ratings.php',
+            data: {
+                name: name,
                 action: action,
                 csrf_token: csrfToken
             },
             success: function (data) {
-                if (action == 'like') {
-                    if (data == 'liked') {
-                        // reduce the current liked-user count
-                        var currentLikedCount = parseInt($('i.fa-active').next().find('#num_likes').first().text());
-                        var reducer = currentLikedCount - 1;
-                        var currentLikedName = $('i.fa-active').parent().parent().find('#user_name').first().text();
-                        $('span:contains(' + currentLikedName + ')').parent().parent().next().find('#num_likes').text(reducer);
-
-                        // increment the clicked user count
-                        var incr = currentClickedLikes + 1;
-                        $('.fa-like').removeClass('fa-active');
-                        clickedBtn.addClass('fa-active');
-                        clickedBtn.next().find('#num_likes').text(incr);
-                        // alert("You liked" + ": " +  currentClickedName);
-                        bootbox.alert({
-                            message: "You liked" + ": " +  currentClickedName,
-                            size: 'small',
-                            className: 'rubberBand animated'
-                        });
+                if (action === 'like' && data === 'liked') {
+                    // The one vote moves: take it from the previous member first
+                    var previous = $('.liker[aria-pressed="true"]');
+                    if (previous.length) {
+                        setVotes(previous.closest('.member'), getVotes(previous.closest('.member')) - 1, false);
+                        setPressed(previous, false);
                     }
-                } else if (action == 'dislike') {
-                    if (data == 'unliked') {
-                        var decr = currentClickedLikes - 1;
-                        clickedBtn.removeClass('fa-active');
-                        clickedBtn.next().find('#num_likes').text(decr);
-                    // alert("You disLiked" + ": " +  currentClickedName);
-                        bootbox.alert({
-                            message: "You disLiked" + ": " +  currentClickedName,
-                            size: 'small',
-                            className: 'rubberBand animated'
-                        });
-                    }
+                    setVotes(member, getVotes(member) + 1, true);
+                    setPressed(clickedBtn, true);
+                    showNotice('You voted for ' + name + '.', 'success');
+                } else if (action === 'dislike' && data === 'unliked') {
+                    setVotes(member, getVotes(member) - 1, false);
+                    setPressed(clickedBtn, false);
+                    showNotice('You took your vote back from ' + name + '.', 'success');
+                } else {
+                    showNotice('The vote was not saved. Reload the page and try again.', 'error');
                 }
+            },
+            error: function (xhr) {
+                showNotice(
+                    xhr.status === 401 ? 'You were logged out. Log in again to vote.' :
+                    'The vote was not saved. Reload the page and try again.',
+                    'error'
+                );
             }
         });
     });

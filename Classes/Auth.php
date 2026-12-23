@@ -36,13 +36,22 @@ class Auth
         $user = self::user($db);
 
         if (!$user) {
-            session_unset();
-            session_destroy();
-            header('Location: index.php?url_action=restricted#home-section');
+            self::endSession();
+            Flash::set('restricted');
+            header('Location: index.php#home-section');
             exit();
         }
 
         return $user;
+    }
+
+    /**
+     * Log out: drop everything in the session, keep an empty one for the next message
+     */
+    public static function endSession(): void
+    {
+        session_unset();
+        session_regenerate_id(true);
     }
 
     /**

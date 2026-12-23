@@ -1,48 +1,21 @@
-<div class="site-wrap">
-    <div class="site-mobile-menu site-navbar-target">
-      <div class="site-mobile-menu-header">
-        <div class="site-mobile-menu-close mt-3">
-          <span class="icon-close2 js-menu-toggle"></span>
-        </div>
-      </div>
-      <div class="site-mobile-menu-body"></div>
-    </div>
+<header class="site-header">
+    <nav class="navbar navbar-expand-md container" aria-label="Main">
+        <a class="site-name" href="index.php">User Administration</a>
 
-    <header class="site-navbar py-4 js-sticky-header site-navbar-target" role="banner">
-      <div class="container-fluid">
-        <div class="d-flex align-items-center">
-          <div class="site-logo mr-auto w-25"><a href="index.php">Users Administration</a></div>
+        <button class="navbar-toggler" type="button" id="menu_toggle"
+            aria-controls="site_menu" aria-expanded="false">Menu</button>
 
-          <div class="mx-auto text-center">
-            <nav class="site-navigation position-relative text-right" role="navigation">
-              <ul class="site-menu main-menu js-clone-nav mx-auto d-none d-lg-block  m-0 p-0">
-                <li><a href="index.php#home-section" class="nav-link">Home</a></li>
-                <li><a href="index.php#courses-section" class="nav-link">Registered Users</a></li>
-                <li><a href="index.php#user-section" class="nav-link">Top User</a></li>
-              </ul>
-            </nav>
-          </div>
-
-        <div class="ml-auto w-25">
-            <nav class="site-navigation position-relative text-right" role="navigation">
-            <ul class="site-menu main-menu site-menu-dark js-clone-nav mr-auto d-none d-lg-block m-0 p-0">
-                <?php if (!isset($_SESSION['logged']) && empty($_SESSION['logged'])) {
-                    echo '<li class="cta cta_login"><a href="#formLogin" class=""><span>Log in</span></a></li>';
-                    echo '<li class="cta"><a href="#contact-section" class=""><span>Register</span></a></li>';
-                } else {
-                    echo '<li class="cta cta_email">
-                        <a href="logout.php" class="nav-link">
-                            <span>Log Out</span>
-                        </a>
-                    </li>';
-                }
-                ?>
+        <div class="collapse navbar-collapse" id="site_menu">
+            <ul class="navbar-nav ml-auto">
+                <li><a href="index.php#members">Members</a></li>
+                <?php if ($current_user) { ?>
+                    <li><a href="profile.php">Your profile</a></li>
+                    <li><a href="logout.php">Log out</a></li>
+                <?php } else { ?>
+                    <li><a href="index.php#formLogin">Log in</a></li>
+                    <li><a href="index.php#register">Register</a></li>
+                <?php } ?>
             </ul>
-            </nav>
-            <a href="#" class="d-inline-block d-lg-none site-menu-toggle js-menu-toggle text-black float-right">
-                <span class="icon-menu h3"></span>
-            </a>
         </div>
-        </div>
-    </div>
-    </header>
+    </nav>
+</header>

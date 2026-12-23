@@ -3,6 +3,7 @@
 require __DIR__ . '/config/bootstrap.php';
 
 use Classes\Database;
+use Classes\Flash;
 
 // New db-object
 $db = new Database();
@@ -15,7 +16,8 @@ $reset_string = (string) ($_POST['reset_password'] ?? '');
 $userForReset = $db->selectUserResetstring($reset_string);
 
 if (!$userForReset) {
-    header('Location: index.php?url_action=invalid_reset_string#formLogin');
+    Flash::set('invalid_reset_string');
+    header('Location: index.php#formLogin');
     exit();
 }
 
@@ -31,9 +33,11 @@ $password_hashed = password_hash(Classes\Validator::trim($pass), PASSWORD_DEFAUL
 $user_updated = $db->updateUserPassword($password_hashed, (int) $userForReset['id']);
 
 if ($user_updated) {
-    header('Location: index.php?url_action=password_changed#formLogin');
+    Flash::set('password_changed');
+    header('Location: index.php#formLogin');
     exit();
 }
 
-header('Location: index.php?url_action=unable_to_reset_pass#formLogin');
+Flash::set('unable_to_reset_pass');
+header('Location: index.php#formLogin');
 exit();

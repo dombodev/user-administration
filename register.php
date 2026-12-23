@@ -2,6 +2,7 @@
 
 require __DIR__ . '/config/bootstrap.php';
 
+use Classes\Flash;
 use Classes\User;
 use Classes\Validator;
 
@@ -9,7 +10,8 @@ $required = ['firstName', 'lastName', 'email_reg', 'password_reg', 'repassword']
 
 foreach ($required as $field) {
     if (empty($_POST[$field]) || !is_string($_POST[$field])) {
-        header("Location: index.php?url_action=incorrect_data#contact-section");
+        Flash::set('incorrect_data');
+        header('Location: index.php#contact-section');
         exit();
     }
 }
@@ -29,7 +31,8 @@ if (
     strlen($lastName) > 40 ||
     strlen($email_reg) > 40
 ) {
-    header("Location: index.php?url_action=incorrect_data#contact-section");
+    Flash::set('incorrect_data');
+    header('Location: index.php#contact-section');
     exit();
 }
 
@@ -42,13 +45,14 @@ if (!$user->databaseExist()) {
 }
 
 if ($user->userExist($email_reg)) {
-    header("Location: index.php?url_action=user_exist#contact-section");
+    Flash::set('user_exist');
+    header('Location: index.php#contact-section');
     exit();
 }
 
 // Save the new user
 $user_created = $user->userCreate($firstName, $lastName, $email_reg, $password_reg);
 
-$message = $user_created ? 'profile_created' : 'db_fail';
-header("Location: index.php?url_action=" . $message . "#home-section");
+Flash::set($user_created ? 'profile_created' : 'db_fail');
+header('Location: index.php');
 exit();

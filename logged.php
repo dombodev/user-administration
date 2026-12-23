@@ -3,6 +3,7 @@
 require __DIR__ . '/config/bootstrap.php';
 
 use Classes\Database;
+use Classes\Flash;
 use Classes\Validator;
 
 // New db object
@@ -10,7 +11,8 @@ $db = new Database();
 
 if (empty($_POST['email_login']) || empty($_POST['password_login'])) {
     // Direct page access attempt
-    header("Location: index.php?url_action=error_incorrect_data");
+    Flash::set('error_incorrect_data');
+    header('Location: index.php');
     exit();
 }
 
@@ -22,7 +24,8 @@ $rec_exist = $db->selectUserFromDatabase($email_login);
 
 // Same answer for an unknown email and a wrong password, so the form can't be used to list accounts
 if (!$rec_exist || !password_verify($password_login, $rec_exist['password'])) {
-    header("Location: index.php?url_action=error_credentials");
+    Flash::set('error_credentials');
+    header('Location: index.php');
     exit();
 }
 
