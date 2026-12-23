@@ -10,18 +10,19 @@ safety, tests against a real MySQL, and a README with demo accounts.
 
 ## Done
 
-- Iteration 6: uploads in a Docker volume, database tests in the gate.
 - Iteration 7: admin page, `_mysql/migrations/03_admin_role.sql`.
 - Iteration 8: README, screenshots, demo accounts for new databases.
 - `.git`, `.env` and `_mysql` stay out of the image (`.dockerignore`), `.htaccess` blocks
   hidden files and non-page folders, and `compose.yaml` passes the settings to the app.
 - The unused 2021 database dump is gone from `_mysql/`.
+- PHP 8.4 (supported until the end of 2028) and PHPStan 1.12.
 
 An existing database needs all three migrations, in order (`_mysql/migrations/README.md`).
 
 ## Next
 
-Nothing planned. Before a public deployment, do the first parked item and change the
+Paging and sorting in **Manage members**, email confirmation on registration, and new demo
+photos, one pull request each. Before a public deployment, do the first parked item and change the
 demo passwords.
 
 ## Parked
