@@ -4,7 +4,19 @@ namespace Classes;
 
 class Database
 {
-    public const SEARCH_LIMIT = 100;
+    public const PAGE_SIZE = 10;
+
+    /** The orders searchUsers() accepts. They go into the SQL as they are, so only these are allowed */
+    public const SORTS = [
+        'name'       => 'firstName, lastName',
+        'name-desc'  => 'firstName DESC, lastName DESC',
+        'email'      => 'email',
+        'email-desc' => 'email DESC',
+        'votes'      => 'likes, firstName, lastName',
+        'votes-desc' => 'likes DESC, firstName, lastName',
+        'role'       => 'is_admin, firstName, lastName',
+        'role-desc'  => 'is_admin DESC, firstName, lastName',
+    ];
 
     private string $driver;
     private string $host;
@@ -149,14 +161,18 @@ class Database
     }
 
     /**
-     * Members whose name or email contains the text, with their votes. Empty text finds everyone
+     * One page of the members whose name or email contains the text, with their votes.
+     * Empty text finds everyone
      * @param string $search
+     * @param string $sort one of the keys of SORTS
+     * @param int $page the first page is 1
      * @return array<mixed> array
     */
-    public function searchUsers(string $search): array
+    public function searchUsers(string $search, string $sort = 'name', int $page = 1): array
     {
-        // % and _ mean "anything" to LIKE; here they are just characters
-        $like = '%' . addcslashes($search, '%_\\') . '%';
+        $like = $this->likePattern($search);
+        $order = self::SORTS[$sort] ?? self::SORTS['name'];
+        $offset = (max(1, $page) - 1) * self::PAGE_SIZE;
 
         $sql = "SELECT id, firstName, lastName, email, image, is_admin,
                 (
@@ -166,13 +182,34 @@ class Database
                 ) AS likes
                 FROM $this->users_table
                 WHERE CONCAT(firstName, ' ', lastName) LIKE :name OR email LIKE :email
-                ORDER BY firstName, lastName, id
-                LIMIT " . self::SEARCH_LIMIT;
+                ORDER BY $order, id
+                LIMIT " . self::PAGE_SIZE . " OFFSET $offset";
 
         $pdo_request = $this->connection->prepare($sql);
         $pdo_request->execute([':name' => $like, ':email' => $like]);
 
         return $pdo_request->fetchAll();
+    }
+
+    /**
+     * How many members searchUsers() finds on all pages together
+     * @param string $search
+    */
+    public function countUsers(string $search): int
+    {
+        $like = $this->likePattern($search);
+
+        $pdo_request = $this->connection->prepare("SELECT COUNT(*) FROM $this->users_table
+            WHERE CONCAT(firstName, ' ', lastName) LIKE :name OR email LIKE :email");
+        $pdo_request->execute([':name' => $like, ':email' => $like]);
+
+        return (int) $pdo_request->fetchColumn();
+    }
+
+    private function likePattern(string $search): string
+    {
+        // % and _ mean "anything" to LIKE; here they are just characters
+        return '%' . addcslashes($search, '%_\\') . '%';
     }
 
     /**
