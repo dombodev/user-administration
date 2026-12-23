@@ -25,7 +25,7 @@ $user_delete = $db->deleteUserDatabase($user_exist['email']);
 if ($user_delete) {
     Auth::endSession();
     Flash::set('profile_deleted');
-    header('Location: index.php#home-section');
+    header('Location: index.php');
     exit();
 }
 

@@ -21,7 +21,12 @@
   --radius: 4px;
 }
 
+html { height: 100%; }
+
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
   background: #fff;
   color: var(--green);
   font-family: "Cantarell", "Segoe UI", sans-serif;
@@ -41,6 +46,8 @@ a:hover { color: var(--green); text-decoration-thickness: 2px; }
 
 .skip-link { position: absolute; left: -999px; z-index: 30; padding: 0.75rem 1rem; background: #fff; }
 .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+main { flex: 1; }
 
 /* Header and footer */
 .site-header { background: var(--green); }
@@ -84,7 +91,6 @@ label { margin-bottom: 0.25rem; font-weight: 700; }
 .form-hint { color: var(--muted); }
 .form-hint.is-error { color: var(--pencil); font-weight: 700; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
-.form-narrow { max-width: 28rem; }
 
 /* Portraits */
 .portrait { display: block; width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius); background: var(--sage); object-fit: cover; object-position: 50% 20%; }
@@ -146,6 +152,11 @@ label { margin-bottom: 0.25rem; font-weight: 700; }
 .btn-danger-quiet { border: 1px solid currentColor; background: none; color: var(--pencil); }
 .btn-danger-quiet:hover { background: #fbeeec; color: var(--pencil); }
 
+/* One short form on its own page */
+.single-form { padding-top: 2.5rem; padding-bottom: 4rem; }
+.single-form h1 { margin-bottom: 1rem; }
+.single-form form { max-width: 28rem; margin-top: 1.5rem; }
+
 .edit { display: grid; gap: 2rem; padding-top: 2rem; padding-bottom: 3rem; }
 .edit h1 { margin: 0; }
 #picture_preview { max-width: 16rem; margin-bottom: 1rem; }
@@ -164,6 +175,7 @@ label { margin-bottom: 0.25rem; font-weight: 700; }
 
   .wall, .band { padding: 4.5rem 0; }
   .members { grid-template-columns: repeat(3, 1fr); gap: 2.75rem 1.5rem; }
+  .single-form { padding-top: 4.5rem; padding-bottom: 6rem; }
   .edit { grid-template-columns: 5fr 7fr; gap: 2.5rem 4rem; padding-top: 3.5rem; padding-bottom: 4.5rem; }
   .edit h1 { grid-column: 1 / -1; }
   .person { grid-template-columns: 5fr 6fr; gap: 3rem; align-items: center; padding-top: 3.5rem; padding-bottom: 4.5rem; }

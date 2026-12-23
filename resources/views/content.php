@@ -48,12 +48,6 @@ $leader = $top_user[0] ?? null;
     </div>
 </section>
 
-<?php
-if (!$current_user && isset($_GET['reset_password'])) {
-    require __DIR__ . '/home/reset.php';
-}
-?>
-
 <section class="wall" id="members">
     <div class="container">
         <h2>Members</h2>
@@ -73,7 +67,7 @@ if (!$current_user && isset($_GET['reset_password'])) {
 </section>
 
 <?php
-if (!$current_user && !isset($_GET['reset_password'])) {
+if (!$current_user) {
     require __DIR__ . '/home/register.php';
 }
 ?>

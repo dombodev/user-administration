@@ -14,13 +14,15 @@ The app works end to end. The 2026 refresh (`plans/backlog.md`) is under way.
 - Iteration 0: check script, git hook, agent notes and backlog.
 - Iteration 1: shared layout, home page and user page redesigned.
 - Iteration 2: profile and edit pages redesigned; names with an apostrophe survive an edit.
+- Iteration 3: password pages redesigned; unused template files removed, photos compressed
+  (`public/` went from 39 MB to about 1.5 MB).
 
 ## Next
 
-- **Step:** iteration 3, password pages and cleanup.
+- **Step:** iteration 4, votes by user id.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Opus, medium effort.
-- **Opening line:** "Do iteration 3 of docs/plans/backlog.md."
+- **Opening line:** "Do iteration 4 of docs/plans/backlog.md."
 
 ## Owner's setup
 

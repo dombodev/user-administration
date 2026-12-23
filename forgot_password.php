@@ -1,14 +1,14 @@
 <?php
 
-require_once 'resources/views/forgot-password/header.php'; ?>
+require __DIR__ . '/config/bootstrap.php';
 
-    <div id="forgotten-container">
-        <h1>Forgot Password ?</h1>
-        <form method="POST" action="reset_email.php">
-            <input type="email" name="email" placeholder="E-mail" required>
-            <a href="index.php" class="green-btn">Home</a>
-            <input type="submit" class="btn btn-primary py-3 px-5 btn-block btn-pill red-btn" value="Reset password">
-        </form>
-    </div>
-</body>
-</html>
+use Classes\Auth;
+use Classes\Database;
+
+$current_user = Auth::user(new Database());
+
+$page_title = 'Forgot your password?';
+
+require_once 'resources/views/header.php';
+require_once 'resources/views/password/forgot.php';
+require_once 'resources/views/footer.php';
