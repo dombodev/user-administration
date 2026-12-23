@@ -49,7 +49,7 @@ hand-written code is the point.
 ```bash
 cp .env.example .env            # first time only, then set the passwords
 docker compose up -d --build    # http://localhost:8004, MySQL on localhost:3304
-ops/gate.sh                     # code style, static analysis, tests
+ops/gate.sh                     # code style, static analysis, tests, package audit
 git config core.hooksPath .githooks   # once per clone
 ```
 

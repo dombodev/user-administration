@@ -16,6 +16,7 @@ class Database
     private array $pdo_options;
     private string $users_table = 'users';
     private string $counter_table = 'user_counter';
+    private string $attempts_table = 'login_attempts';
     private \PDO $connection;
 
     public function __construct()
@@ -161,7 +162,7 @@ class Database
     }
 
     /**
-     * Select user from the database, using an email as parameter. Returns user as AssocArray
+     * Select the user a password reset link belongs to, while the link is still valid
      * @param string $reset_string
      * @return array<mixed> array
     */
@@ -172,9 +173,9 @@ class Database
             return [];
         }
 
-        $pdo_query = "SELECT * FROM $this->users_table WHERE reset_string=:reset_string";
+        $pdo_query = "SELECT * FROM $this->users_table WHERE reset_string=:reset_string AND reset_expires_at > now()";
         $pdo_request = $this->connection->prepare($pdo_query);
-        $pdo_request->execute([':reset_string' => $reset_string]);
+        $pdo_request->execute([':reset_string' => hash('sha256', $reset_string)]);
 
         return $pdo_request->fetch(\PDO::FETCH_ASSOC) ?: [];
     }
@@ -262,13 +263,15 @@ class Database
     }
 
     /**
-     * Update user password into the database
+     * Update user password into the database. Uses up the reset link and logs the user out everywhere
      * @param string $pass
      * @param int $id
     */
     public function updateUserPassword(string $pass, int $id): int
     {
-        $pdo_query = "UPDATE $this->users_table SET password=:pass, reset_string=NULL WHERE id=:id";
+        $pdo_query = "UPDATE $this->users_table
+            SET password=:pass, reset_string=NULL, reset_expires_at=NULL, logged=NULL
+            WHERE id=:id";
         $pdo_request = $this->connection->prepare($pdo_query);
         $pdo_request->execute([':pass' => $pass, ':id' => $id]);
 
@@ -294,15 +297,17 @@ class Database
     }
 
     /**
-     * Update user reset_string field the database
+     * Start a password reset: valid for one hour, and only a hash of the token is stored,
+     * so reading the database is not enough to use someone's link
      * @param string $reset_string
      * @param string $email
     */
     public function setUserResetString(string $reset_string, string $email): int
     {
-        $pdo_query = "UPDATE $this->users_table SET reset_string=:reset_string WHERE email=:email";
+        $pdo_query = "UPDATE $this->users_table SET reset_string=:reset_string, reset_expires_at=now() + INTERVAL 1 HOUR
+            WHERE email=:email";
         $pdo_request = $this->connection->prepare($pdo_query);
-        $pdo_request->execute([':reset_string' => $reset_string, ':email' => $email]);
+        $pdo_request->execute([':reset_string' => hash('sha256', $reset_string), ':email' => $email]);
 
         $q_res = $pdo_request->rowCount();
 
@@ -394,46 +399,34 @@ class Database
     }
 
     /**
-     * Check if our database_schema && users_table exists into mysql information_schema
-    */
-    public function dataTableExist(): int
+     * Attempts recorded under a key in the last 15 minutes, see Classes\AttemptLimit
+     */
+    public function countAttempts(string $attempt_key): int
     {
-        $pdo_query = "SELECT TABLE_NAME
-        FROM INFORMATION_SCHEMA.TABLES
-        WHERE TABLE_SCHEMA =:database_name
-        AND TABLE_NAME=:users_table";
+        $pdo_request = $this->connection->prepare(
+            "SELECT COUNT(*) FROM $this->attempts_table
+            WHERE attempt_key=:attempt_key AND created_at > now() - INTERVAL 15 MINUTE"
+        );
+        $pdo_request->execute([':attempt_key' => $attempt_key]);
 
-        $pdo_request = $this->connection->prepare($pdo_query);
-        $pdo_request->execute([':database_name' => $this->database_name, ':users_table' => $this->users_table]);
-
-        $q_res = $pdo_request->rowCount();
-
-        return $q_res;
+        return (int) $pdo_request->fetchColumn();
     }
 
-    /**
-     * Create and initialize database table with admin inserted at creation
-     * @return void
-    */
-    public function createDatabaseTable(): void
+    public function addAttempt(string $attempt_key): void
     {
-        $adminPass = password_hash('pass', PASSWORD_DEFAULT);
-        $sql = "CREATE TABLE users (
-		  id INT(6) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-		  firstName VARCHAR(40) NOT NULL,
-		  lastName VARCHAR(40) NOT NULL,
-		  email VARCHAR(40) NOT NULL,
-		  logged VARCHAR(50),
-		  password VARCHAR(99) NOT NULL,
-		  reset_string VARCHAR(55),
-		  image VARCHAR(100),
-		  created_at VARCHAR(30),
-		  updated_at VARCHAR(30)
-	    );
+        $this->connection->exec("DELETE FROM $this->attempts_table WHERE created_at < now() - INTERVAL 1 DAY");
 
-        INSERT INTO users (firstname, lastName, email, password, created_at, updated_at)
-            VALUES('Administrator', 'Administrator', 'admin@gmail.com', '" . $adminPass . "', now(), now())";
+        $pdo_request = $this->connection->prepare(
+            "INSERT INTO $this->attempts_table (attempt_key, created_at) VALUES(:attempt_key, now())"
+        );
+        $pdo_request->execute([':attempt_key' => $attempt_key]);
+    }
 
-        $this->connection->exec($sql);
+    public function clearAttempts(string $attempt_key): void
+    {
+        $pdo_request = $this->connection->prepare(
+            "DELETE FROM $this->attempts_table WHERE attempt_key=:attempt_key"
+        );
+        $pdo_request->execute([':attempt_key' => $attempt_key]);
     }
 }
