@@ -15,6 +15,7 @@ safety, tests against a real MySQL, and a README with demo accounts.
 - Iteration 8: README, screenshots, demo accounts for new databases.
 - `.git`, `.env` and `_mysql` stay out of the image (`.dockerignore`), `.htaccess` blocks
   hidden files and non-page folders, and `compose.yaml` passes the settings to the app.
+- The unused 2021 database dump is gone from `_mysql/`.
 
 An existing database needs all three migrations, in order (`_mysql/migrations/README.md`).
 
@@ -26,7 +27,6 @@ demo passwords.
 ## Parked
 
 - HTTPS and the `Secure` cookie flag need the server the app will run on.
-- `_mysql/users_administration.sql.backup` is an old dump that nothing uses.
 
 ## Owner's setup
 
