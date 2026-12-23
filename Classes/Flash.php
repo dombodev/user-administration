@@ -28,7 +28,7 @@ class Flash
         'name_saved'           => ['success', 'Name saved.'],
         'img_size_err'         => ['error', 'That file is too large. Choose a picture up to 1.9 MB.'],
         'img_type_err'         => ['error', 'That file is not a JPG, PNG or GIF picture.'],
-        'img_fail'             => ['error', 'The picture could not be uploaded. Try again.'],
+        'img_fail'             => ['error', 'The picture could not be saved. Try a smaller one.'],
         'img_success'          => ['success', 'Picture updated.'],
         'logout'               => ['success', 'You are logged out.'],
     ];

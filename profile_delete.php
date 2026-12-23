@@ -5,6 +5,7 @@ require __DIR__ . '/config/bootstrap.php';
 use Classes\Auth;
 use Classes\Database;
 use Classes\Flash;
+use Classes\Picture;
 
 // Database Instance
 $db = new Database();
@@ -23,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::checkCsrf($_POST['csrf_token
 $user_delete = $db->deleteUserDatabase($user_exist['email']);
 
 if ($user_delete) {
+    Picture::deleteUploads((int) $user_exist['id']);
     Auth::endSession();
     Flash::set('profile_deleted');
     header('Location: index.php');

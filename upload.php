@@ -5,6 +5,7 @@ require __DIR__ . '/config/bootstrap.php';
 use Classes\Auth;
 use Classes\Database;
 use Classes\Flash;
+use Classes\Picture;
 
 // Database Instance
 $db = new Database();
@@ -22,24 +23,18 @@ if (
 }
 
 $file = $_FILES['fileToUpload'];
-$images_dir = rtrim(($_ENV['USER_IMAGES_DIR'] ?? '') ?: 'public/images/users', '/') . '/';
-
-// The type comes from the file's own content; the name and extension sent by the browser prove nothing
-$allowed_types = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_GIF => 'gif'];
-$image_info = $file['error'] === UPLOAD_ERR_OK ? @getimagesize($file['tmp_name']) : false;
 
 if ($file['error'] !== UPLOAD_ERR_OK || $file['size'] > 1900000 || $file['size'] == 0) {
     $msg_upload = 'img_size_err';
-} elseif (!$image_info || !isset($allowed_types[$image_info[2]])) {
+} elseif (!Picture::isSupported($file['tmp_name'])) {
     $msg_upload = 'img_type_err';
 } else {
-    // Own file name per upload: no clashes between users, and nothing user-typed ends up in a path
-    $target_file = $images_dir . 'user_' . $user['id'] . '_' . bin2hex(random_bytes(6)) .
-        '.' . $allowed_types[$image_info[2]];
+    $image = Picture::store($file['tmp_name'], (int) $user['id']);
 
-    if (move_uploaded_file($file['tmp_name'], __DIR__ . '/' . $target_file)) {
+    if ($image !== null) {
         // Upload the img-path
-        $db->saveImg($target_file, $user['email']);
+        $db->saveImg($image, $user['email']);
+        Picture::deleteUploads((int) $user['id'], $image);
         $msg_upload = 'img_success';
     } else {
         $msg_upload = 'img_fail';

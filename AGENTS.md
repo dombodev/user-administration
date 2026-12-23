@@ -49,7 +49,7 @@ hand-written code is the point.
 ```bash
 cp .env.example .env            # first time only, then set the passwords
 docker compose up -d --build    # http://localhost:8004, MySQL on localhost:3304
-ops/gate.sh                     # code style, static analysis, tests, package audit
+ops/gate.sh                     # code style, static analysis, tests on a real MySQL, package audit
 git config core.hooksPath .githooks   # once per clone
 ```
 
@@ -57,6 +57,10 @@ git config core.hooksPath .githooks   # once per clone
 
 - The app container has no source mount. A code change shows in the browser only
   after `docker compose up -d --build`.
+- Pictures live in the `user_administration_uploads` volume, mounted over
+  `public/images/users`. A photo added to that folder in the repo reaches only new volumes.
+- `tests/Integration` runs against `mysql_test`, which `ops/gate.sh` starts and removes;
+  outside the gate the database tests are skipped.
 - `_mysql/*.sql` seeds the database only when its volume is first created. An existing
   database is brought up to date with the files in `_mysql/migrations/`; its README has
   the commands. A schema change edits both the seed and adds a migration with an undo.

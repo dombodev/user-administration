@@ -16,6 +16,9 @@ services:
       - MYSQL_PASSWORD=${MYSQL_PASSWORD}
     ports:
       - 8004:80
+    volumes:
+      # Uploaded pictures outlive the container. A new volume starts with the image's own photos
+      - user_administration_uploads:/var/www/html/public/images/users
     depends_on:
       - mysql
     networks:
@@ -39,8 +42,33 @@ services:
     networks:
       - user_administration_network
 
+  # Started only by ops/gate.sh: in memory, no host port, and on a network of its own
+  mysql_test:
+    profiles: [test]
+    build:
+      context: ./_mysql
+      dockerfile: Dockerfile
+    environment:
+      - MYSQL_ROOT_PASSWORD=test_only
+      - MYSQL_DATABASE=user_administration_test
+      - MYSQL_USER=test_user
+      - MYSQL_PASSWORD=test_only
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      # Over TCP: while the seed is loading, MySQL listens on the socket only
+      test: mysql -h127.0.0.1 -utest_user -ptest_only user_administration_test -e 'SELECT 1'
+      interval: 1s
+      timeout: 5s
+      retries: 90
+    networks:
+      - user_administration_test
+
 volumes:
   user_administration_mysql:
+  user_administration_uploads:
 
 networks:
   user_administration_network:
+  user_administration_test:
+    internal: true
