@@ -19,7 +19,7 @@ picture, vote for one member. A public portfolio project: the core dates from
 
 ## Stack
 
-PHP 8.2 with no framework, MySQL 8.4 through PDO, Apache, Bootstrap 4, jQuery,
+PHP 8.4 with no framework, MySQL 8.4 through PDO, Apache, Bootstrap 4, jQuery,
 PHPMailer, Docker Compose. PHP_CodeSniffer (PSR-12), PHPStan level 6, PHPUnit 11.
 
 No router, DI container, templating engine or front-end build step: showing
@@ -43,7 +43,7 @@ hand-written code is the point.
 | Needs | Pin | Check | If missing |
 |---|---|---|---|
 | Docker with Compose | v2 | `docker compose version` | install or start Docker |
-| PHP | 8.2 (`Dockerfile`) | in the app image | — |
+| PHP | 8.4 (`Dockerfile`) | in the app image | — |
 
 ## Commands
 

@@ -54,7 +54,7 @@ in [`_mysql/migrations`](_mysql/migrations/README.md).
 
 ## How it is built
 
-PHP 8.2, MySQL 8.4 through PDO, Apache, Bootstrap 4 for the grid, jQuery, PHPMailer and
+PHP 8.4, MySQL 8.4 through PDO, Apache, Bootstrap 4 for the grid, jQuery, PHPMailer and
 Docker Compose. Everything else is written here.
 
 | Where | What |
