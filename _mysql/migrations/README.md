@@ -18,9 +18,14 @@ docker exec -i user_administration_mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_
 docker exec -i user_administration_mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < _mysql/migrations/02_account_safety.sql
 ```
 
+```bash
+docker exec -i user_administration_mysql sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < _mysql/migrations/03_admin_role.sql
+```
+
 Each migration has an `_undo.sql` file, applied the same way.
 
 | File | What it does |
 |---|---|
 | `01_votes_by_member.sql` | Votes point to a member id, one vote per member, names in any alphabet |
 | `02_account_safety.sql` | One account per email, expiring reset links, failed-attempt record |
+| `03_admin_role.sql` | Administrators; the original `Admin` account becomes the first |

@@ -4,6 +4,8 @@ namespace Classes;
 
 class Database
 {
+    public const SEARCH_LIMIT = 100;
+
     private string $driver;
     private string $host;
     private string $database_name;
@@ -79,7 +81,7 @@ class Database
     */
     public function selectUserById(int $id): array
     {
-        $sql = "SELECT id, firstName, lastName, image, created_at,
+        $sql = "SELECT id, firstName, lastName, email, image, is_admin, created_at,
                 (
                     SELECT COUNT(*)
                     FROM $this->counter_table
@@ -144,6 +146,46 @@ class Database
             }
             return $users;
         }
+    }
+
+    /**
+     * Members whose name or email contains the text, with their votes. Empty text finds everyone
+     * @param string $search
+     * @return array<mixed> array
+    */
+    public function searchUsers(string $search): array
+    {
+        // % and _ mean "anything" to LIKE; here they are just characters
+        $like = '%' . addcslashes($search, '%_\\') . '%';
+
+        $sql = "SELECT id, firstName, lastName, email, image, is_admin,
+                (
+                    SELECT COUNT(*)
+                    FROM $this->counter_table
+                    WHERE $this->counter_table.liked_user_id = $this->users_table.id
+                ) AS likes
+                FROM $this->users_table
+                WHERE CONCAT(firstName, ' ', lastName) LIKE :name OR email LIKE :email
+                ORDER BY firstName, lastName, id
+                LIMIT " . self::SEARCH_LIMIT;
+
+        $pdo_request = $this->connection->prepare($sql);
+        $pdo_request->execute([':name' => $like, ':email' => $like]);
+
+        return $pdo_request->fetchAll();
+    }
+
+    /**
+     * Make a member an administrator, or an ordinary member again
+     * @param int $id
+     * @param bool $is_admin
+    */
+    public function setAdmin(int $id, bool $is_admin): int
+    {
+        $pdo_request = $this->connection->prepare("UPDATE $this->users_table SET is_admin=:is_admin WHERE id=:id");
+        $pdo_request->execute([':is_admin' => (int) $is_admin, ':id' => $id]);
+
+        return $pdo_request->rowCount();
     }
 
     /**

@@ -23,13 +23,15 @@ The app works end to end. The 2026 refresh (`plans/backlog.md`) is under way.
   `_mysql/migrations/02_account_safety.sql`.
 - Iteration 6: uploads live in a Docker volume, are shrunk and lose their hidden data (such
   as location); queries are tested against a real MySQL.
+- Iteration 7: administrators can search, edit and delete members. An existing database needs
+  `_mysql/migrations/03_admin_role.sql`.
 
 ## Next
 
-- **Step:** iteration 7, admin page.
+- **Step:** iteration 8, portfolio finish.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Opus, medium effort.
-- **Opening line:** "Do iteration 7 of docs/plans/backlog.md."
+- **Opening line:** "Do iteration 8 of docs/plans/backlog.md."
 
 ## Owner's setup
 

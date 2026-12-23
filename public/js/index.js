@@ -111,6 +111,9 @@ $(document).ready(function () {
     $('#delete_form').on('submit', function () {
         return window.confirm('Delete your profile? This cannot be undone.');
     });
+    $('#delete_member_form').on('submit', function () {
+        return window.confirm('Delete this member? This cannot be undone.');
+    });
 
 // Votes as tally marks: four strokes, then a fifth across them. The number next to them has the full count.
     function drawTally(element, votes, isNew)

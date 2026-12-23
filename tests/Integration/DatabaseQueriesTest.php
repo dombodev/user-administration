@@ -105,6 +105,24 @@ class DatabaseQueriesTest extends TestCase
         $this->assertSame(0, $this->votes($voter['id']));
     }
 
+    public function testSearchFindsNamesAndEmails(): void
+    {
+        $member = $this->member('Борис', 'boris_1@example.test');
+        $this->member('Boris', 'borisx1@example.test');
+
+        $found = fn (string $text): array => array_column($this->db->searchUsers($text), 'email');
+
+        $this->assertSame(['boris_1@example.test'], $found('борис test'));
+        // The underscore is a character here, not a wildcard
+        $this->assertSame(['boris_1@example.test'], $found('boris_1@'));
+        $this->assertSame([], $found('no such member'));
+        $this->assertGreaterThan(2, count($found('')));
+        $this->assertSame(0, $this->db->searchUsers('boris_1@')[0]['is_admin']);
+
+        $this->db->setAdmin($member['id'], true);
+        $this->assertSame(1, $this->db->selectUserById($member['id'])['is_admin']);
+    }
+
     public function testResetLinkWorksOnceAndLogsOut(): void
     {
         $member = $this->member('Anna', 'anna@example.test');
