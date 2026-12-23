@@ -12,8 +12,13 @@
 Options -Indexes
 
 # Block access to specific directories
-# Block access to specific directories
-RewriteRule ^(private|Classes|config)/ - [F]
+RewriteRule ^(private|Classes|config|resources|vendor|tests|ops|docs|_apache|_mysql)(/|$) - [F]
+
+# Block hidden files and folders (.git, .env, ...); .well-known is used by HTTPS certificates
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+
+# Block build and tooling files in the project root
+RewriteRule ^(Dockerfile|phpunit\.xml|phpstan\.neon.*)$ - [F]
 
 # Deny access to certain file types
 <FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|php~|phps|php5|php7|php8)$">
