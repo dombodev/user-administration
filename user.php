@@ -6,13 +6,10 @@ use Classes\Auth;
 use Classes\Avatar;
 use Classes\Database;
 
-// Names are stored HTML-escaped, see Validator::trim()
-$character = htmlspecialchars((string) ($_GET['character'] ?? ''), ENT_QUOTES);
-
 // Database Instance
 $db = new Database();
 
-$user = $db->selectUserByName($character);
+$user = $db->selectUserById((int) ($_GET['id'] ?? 0));
 
 if (!$user) {
     header("Location: index.php");
@@ -20,7 +17,7 @@ if (!$user) {
 }
 
 $current_user = Auth::user($db);
-$voted_for = $current_user ? ($db->checkUserReaction((int) $current_user['id'])['user_liked'] ?? '') : '';
+$voted_for = $current_user ? $db->checkUserReaction((int) $current_user['id']) : [];
 
 $page_title = $user['firstName'] . ' ' . $user['lastName'];
 $member_since = $user['created_at'] ? strtotime($user['created_at']) : false;

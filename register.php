@@ -27,8 +27,8 @@ if (
     !Validator::validateEmail($email_reg) ||
     $password_reg !== $repassword ||
     strlen($password_reg) < 6 ||
-    strlen($firstName) > 40 ||
-    strlen($lastName) > 40 ||
+    mb_strlen($firstName) > 40 ||
+    mb_strlen($lastName) > 40 ||
     strlen($email_reg) > 40
 ) {
     Flash::set('incorrect_data');

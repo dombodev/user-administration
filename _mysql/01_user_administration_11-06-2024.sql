@@ -24,13 +24,15 @@ DROP TABLE IF EXISTS `user_counter`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `user_counter` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `user_liked` varchar(20) CHARACTER SET latin1 COLLATE latin1_swedish_ci NOT NULL,
+  `liked_user_id` int unsigned NOT NULL,
   `user_id` int unsigned NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
-  KEY `user_id` (`user_id`),
-  CONSTRAINT `user_counter_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
-) ENGINE=InnoDB AUTO_INCREMENT=146 DEFAULT CHARSET=latin1;
+  UNIQUE KEY `user_counter_user_id_unique` (`user_id`),
+  KEY `user_counter_liked_user_id_index` (`liked_user_id`),
+  CONSTRAINT `user_counter_liked_user_id_foreign` FOREIGN KEY (`liked_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `user_counter_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=146 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -39,7 +41,7 @@ CREATE TABLE `user_counter` (
 
 LOCK TABLES `user_counter` WRITE;
 /*!40000 ALTER TABLE `user_counter` DISABLE KEYS */;
-INSERT INTO `user_counter` VALUES (114,'Jenna',4,'2020-12-22 18:06:19'),(118,'Admin',7,'2020-12-29 22:43:51'),(138,'Admin',8,'2020-12-29 23:24:03'),(139,'Admin',1,'2020-12-30 22:25:18'),(145,'Anna',9,'2020-12-31 18:17:11');
+INSERT INTO `user_counter` VALUES (114,7,4,'2020-12-22 18:06:19'),(118,1,7,'2020-12-29 22:43:51'),(138,1,8,'2020-12-29 23:24:03'),(139,1,1,'2020-12-30 22:25:18'),(145,5,9,'2020-12-31 18:17:11');
 /*!40000 ALTER TABLE `user_counter` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -62,7 +64,7 @@ CREATE TABLE `users` (
   `created_at` varchar(30) DEFAULT NULL,
   `updated_at` varchar(30) DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=latin1;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

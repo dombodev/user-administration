@@ -10,7 +10,7 @@ $db = new Database();
 
 // Compare the session vs DB record
 $current_user = Auth::requireLogin($db);
-$voted_for = $db->checkUserReaction((int) $current_user['id'])['user_liked'] ?? '';
+$voted_for = $db->checkUserReaction((int) $current_user['id']);
 $updated_at = $current_user['updated_at'] ? strtotime($current_user['updated_at']) : false;
 
 $page_title = 'Your profile';

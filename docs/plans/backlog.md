@@ -10,8 +10,8 @@ so the pull requests are merged in order.
 | 1 | Layout and home page | Shared header, menu and footer, user grid, sign-in and register forms, initials avatars | Done |
 | 2 | Profile, edit and user page | Works on phones, no hover-only details, real form fields | Done |
 | 3 | Password pages and cleanup | Forgot and reset pages, remove unused template files, compress images | Done |
-| 4 | Votes | Show who you voted for; count votes by user id, not first name; store names in any alphabet | Next |
-| 5 | Account safety | Expiring reset links, unique email, login attempt limit, PHPMailer update | |
+| 4 | Votes | Show who you voted for; count votes by user id, not first name; store names in any alphabet | Done |
+| 5 | Account safety | Expiring reset links, unique email, login attempt limit, PHPMailer update | Next |
 | 6 | Uploads and tests | Keep uploads when the container is rebuilt; tests against a real database | |
 | 7 | Admin page | User list with search, edit and delete | |
 | 8 | Portfolio finish | README, screenshots, demo users | |

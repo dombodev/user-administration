@@ -21,27 +21,23 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::checkCsrf($_POST['csrf_token
 }
 
 $action = $_POST['action'] ?? '';
-$name = trim((string) ($_POST['name'] ?? ''));
+$liked_id = (int) ($_POST['user_id'] ?? 0);
 $voter_id = (int) $voter['id'];
 
 switch ($action) {
     case 'like':
-        if ($name === '' || !$db->selectUserByName($name)) {
+        if (!$db->selectUserById($liked_id)) {
             http_response_code(422);
             exit('Unknown user');
         }
-        if ($db->likeUser($name, $voter_id) == 1) {
+        if ($db->likeUser($liked_id, $voter_id) > 0) {
             echo 'liked';
         }
         break;
     case 'dislike':
-        if ($db->unLikeUser($name, $voter_id) == 1) {
+        if ($db->unLikeUser($liked_id, $voter_id) == 1) {
             echo 'unliked';
         }
-        break;
-    case 'current':
-        // Who the logged-in user currently likes
-        echo $db->checkUserReaction($voter_id)['user_liked'] ?? '';
         break;
     default:
         http_response_code(400);

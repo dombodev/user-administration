@@ -1,7 +1,7 @@
 # User Administration
 
 A hand-written PHP user directory: register, log in, edit a profile, upload a
-picture, vote for one other user. A public portfolio project: the core dates from
+picture, vote for one member. A public portfolio project: the core dates from
 2020 and stays recognisably the original work.
 
 > Source of truth for AI coding agents on this repo; `CLAUDE.md` only imports it.
@@ -57,7 +57,9 @@ git config core.hooksPath .githooks   # once per clone
 
 - The app container has no source mount. A code change shows in the browser only
   after `docker compose up -d --build`.
-- `_mysql/*.sql` seeds the database only when its volume is first created.
+- `_mysql/*.sql` seeds the database only when its volume is first created. An existing
+  database is brought up to date with the files in `_mysql/migrations/`; its README has
+  the commands. A schema change edits both the seed and adds a migration with an undo.
 - `origin` fetches from GitLab and pushes to both GitHub and GitLab. Pull requests
   are merged on GitHub, so read the current `master` from there.
 - `Validator::trim()` also HTML-escapes. Names are stored escaped, so views print
