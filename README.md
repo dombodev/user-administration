@@ -20,7 +20,7 @@ a new interface, an admin page and tests, and kept that core recognisable.
 - **Pictures:** uploads are resized and stripped of hidden data such as location. Members
   without a picture get their initials.
 - **Password reset** by email, with a link that works once, for one hour.
-- **Administration:** search, edit and delete members, and choose who is an administrator.
+- **Administration:** search, sort, edit and delete members, and choose who is an administrator.
 
 ## Run it
 

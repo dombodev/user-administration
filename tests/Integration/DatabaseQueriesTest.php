@@ -123,6 +123,31 @@ class DatabaseQueriesTest extends TestCase
         $this->assertSame(1, $this->db->selectUserById($member['id'])['is_admin']);
     }
 
+    public function testMembersAreSortedAndPaged(): void
+    {
+        for ($i = 1; $i <= Database::PAGE_SIZE + 2; $i++) {
+            $this->member(sprintf('Paged%02d', $i), sprintf('paged%02d@example.test', $i));
+        }
+        $last = $this->db->selectUserFromDatabase('paged12@example.test');
+        $this->db->likeUser($last['id'], $last['id']);
+
+        $names = fn (string $sort, int $page): array =>
+            array_column($this->db->searchUsers('paged', $sort, $page), 'firstName');
+
+        $this->assertSame(12, $this->db->countUsers('paged'));
+        $this->assertSame(0, $this->db->countUsers('no such member'));
+        $this->assertCount(Database::PAGE_SIZE, $names('name', 1));
+        $this->assertSame(['Paged11', 'Paged12'], $names('name', 2));
+        $this->assertSame(['Paged02', 'Paged01'], $names('name-desc', 2));
+        $this->assertSame('Paged12', $names('votes-desc', 1)[0]);
+        $this->assertSame([], $names('name', 3));
+        // An order that isn't on the list falls back to the name instead of reaching the SQL
+        $this->assertSame('Paged01', $names('id; SELECT 1', 1)[0]);
+        foreach (array_keys(Database::SORTS) as $sort) {
+            $this->assertCount(Database::PAGE_SIZE, $names($sort, 1));
+        }
+    }
+
     public function testResetLinkWorksOnceAndLogsOut(): void
     {
         $member = $this->member('Anna', 'anna@example.test');
