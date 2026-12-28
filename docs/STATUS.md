@@ -17,6 +17,7 @@ safety, tests against a real MySQL, and a README with demo accounts.
 - **Manage members** is sorted by any column and split into pages of 10.
 - New members confirm their email before the first login, `_mysql/migrations/04_confirm_email.sql`.
 - Demo members have free Unsplash portraits, credited in the README; new screenshots.
+- Rounder shapes: `--radius` for controls, `--radius-large` for pictures and cards in `app.css`.
 
 An existing database needs all four migrations, in order (`_mysql/migrations/README.md`).
 
